@@ -291,7 +291,7 @@ All motion uses `motion` with `LazyMotion` + `domAnimation` (≈15 kB) and `m.*`
 ### 6.3 Case Study Drawer (Home §05, `/portfolio`)
 
 - **Grid:** 6 hairline cells. Each shows the mono category, title, a two-line description, stack chips and the **lead result as a mono metric** (e.g. `300%` "increase in online sales").
-- **Open:** Next.js **intercepting + parallel routes** (`app/portfolio/@modal/(.)[slug]`). Clicking opens a right-side drawer (full-screen sheet on mobile) and the URL becomes `/portfolio/[slug]`, so the view is shareable. A direct visit renders the full page, and Back closes the drawer. The title and category morph from card to drawer with a shared `layoutId`.
+- **Open:** a client-side drawer (`components/work/case-drawer.tsx`; the static export for AWS Amplify can't use intercepting routes). Clicking a case card opens a right-side drawer (full-screen sheet on mobile) and adds `?case=<slug>` to the URL, so the view is shareable and Back closes it. The card's href is the full `/portfolio/[slug]/` page, used for new tabs, crawlers and no-JS. The title and category morph from card to drawer with a shared `layoutId`.
 - **Drawer structure** (D8):
   `01 // CHALLENGE` (existing description) → `02 // STACK USED` (a layered SVG with the listed technologies placed in client / service / data / infrastructure rows) → `03 // OUTCOME` (results as mono metric tiles, verbatim) → prev/next project → CTA.
 - **A11y:** Radix Dialog via shadcn `Sheet`: focus trap, `Esc` closes, focus returns to the originating card, `aria-labelledby` points at the title.
@@ -320,7 +320,7 @@ app/
   layout.tsx            fonts, metadata base, JSON-LD, header/footer
   page.tsx              Home
   services/page.tsx  services/[slug]/page.tsx (3, statically generated)
-  tech-stack/ portfolio/(page, [slug], @modal/(.)[slug]) innovation/ about/ careers/ contact/
+  tech-stack/ portfolio/(page, [slug]) innovation/ about/ careers/ contact/
   sitemap.ts robots.ts opengraph-image.tsx (per-route blueprint OG cards via next/og)
 components/
   ui/                   shadcn: button, sheet, dialog, tabs, accordion, navigation-menu, input, textarea, label

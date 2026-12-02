@@ -1,39 +1,100 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Dialog } from "radix-ui";
+import { useEffect } from "react";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
-import type { CaseStudy } from "@/content/case-studies";
+import { caseStudies, getCaseStudy, type CaseStudy } from "@/content/case-studies";
+import { company } from "@/content/company";
+import { CaseView } from "./case-view";
 
 /**
- * Drawer shell for the intercepted /portfolio/[slug] route (DESIGN.md §6.3). Radix Dialog gives the
- * focus trap and Esc to close. Open state follows the URL, so back/forward and a stale parallel-route
- * slot can never leave it out of sync; closing goes back in history and returns focus to the card.
+ * Case-study drawer (DESIGN.md §6.3). The site is a static export, which can't use an intercepting
+ * route, so the drawer lives here on the client and follows a `?case=<slug>` search param instead:
+ * a case card click pushes the param (openCase), back/forward and shared links open or close it, and
+ * the card's href still points at the full /portfolio/<slug>/ page for new tabs, crawlers and no-JS.
  */
-export function CaseDrawer({
+
+let openedInPlace = false; // true when this tab pushed the ?case= entry, so closing can go back
+
+/** Open a case study in the drawer on top of the current page. */
+export function openCase(slug: string) {
+  openedInPlace = true;
+  window.history.pushState(null, "", `?case=${encodeURIComponent(slug)}`);
+}
+
+function closeCase(pathname: string) {
+  if (openedInPlace) {
+    openedInPlace = false;
+    window.history.back();
+  } else {
+    // Arrived on a ?case= link: drop the param instead of leaving the site.
+    window.history.replaceState(null, "", pathname);
+  }
+}
+
+const caseHref = (slug: string) => `/portfolio/${slug}/`;
+
+/** Mounted once in the root layout, inside Suspense (it reads search params). */
+export function CaseDrawerHost() {
+  const pathname = usePathname();
+  const slug = useSearchParams().get("case");
+  const study = slug ? getCaseStudy(slug) : undefined;
+
+  // Tab title follows the open case study, as the full page's would.
+  useEffect(() => {
+    if (!study) return;
+    const previous = document.title;
+    document.title = `${study.title} · ${company.name}`;
+    return () => {
+      document.title = previous;
+    };
+  }, [study]);
+
+  if (!study) return null;
+  const i = caseStudies.indexOf(study);
+  const prev = caseStudies[(i - 1 + caseStudies.length) % caseStudies.length];
+  const next = caseStudies[(i + 1) % caseStudies.length];
+
+  return (
+    <CaseDrawer
+      study={study}
+      index={i}
+      total={caseStudies.length}
+      prev={prev}
+      next={next}
+      onClose={() => closeCase(pathname)}
+    />
+  );
+}
+
+function CaseDrawer({
   study,
   index,
   total,
   prev,
   next,
-  children,
+  onClose,
 }: {
   study: CaseStudy;
   index: number;
   total: number;
   prev: CaseStudy;
   next: CaseStudy;
-  children: React.ReactNode;
+  onClose: () => void;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const href = `/portfolio/${study.slug}`;
-  const open = pathname === href;
+  const href = caseHref(study.slug);
+  /** Prev/next swap the drawer's case in place (replace, so Back still closes the drawer). */
+  const swap = (event: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    window.history.replaceState(null, "", `?case=${encodeURIComponent(slug)}`);
+    event.currentTarget.closest("[data-slot=sheet-content]")?.scrollTo({ top: 0 });
+  };
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && router.back()}>
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
         onCloseAutoFocus={(event) => {
@@ -42,7 +103,7 @@ export function CaseDrawer({
         }}
         className="w-full gap-0 overflow-y-auto border-line bg-surface-1 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
       >
-        <div className="sticky top-0 z-10 flex h-16 items-center border-b border-line bg-surface-1/90 px-6 backdrop-blur-md md:px-10">
+        <div className="sticky top-0 z-10 flex h-16 shrink-0 items-center border-b border-line bg-surface-1/90 px-6 backdrop-blur-md md:px-10">
           <p className="text-label text-fg-subtle">
             <span className="text-brand-hi">{String(index + 1).padStart(2, "0")}</span> / {String(total).padStart(2, "0")}{" // Case study"}
           </p>
@@ -52,15 +113,15 @@ export function CaseDrawer({
           <p className="text-label text-fg-subtle">{study.category}</p>
           <Dialog.Title className="mt-3 text-h1 text-fg">{study.title}</Dialog.Title>
           <SheetDescription className="sr-only">{study.summary}</SheetDescription>
-          <div className="mt-12">{children}</div>
+          <div className="mt-12">
+            <CaseView study={study} compact />
+          </div>
         </div>
 
         <nav aria-label="More case studies" className="mt-auto grid grid-cols-2 border-t border-line">
-          <Link
-            href={`/portfolio/${prev.slug}`}
-            replace
-            scroll={false}
-            prefetch
+          <a
+            href={caseHref(prev.slug)}
+            onClick={(e) => swap(e, prev.slug)}
             className="group flex flex-col gap-1 border-r border-line px-6 py-5 transition-colors hover:bg-surface-2 md:px-10"
           >
             <span className="text-label flex items-center gap-1.5 text-fg-subtle">
@@ -68,12 +129,10 @@ export function CaseDrawer({
               Previous
             </span>
             <span className="text-body-sm text-fg">{prev.title}</span>
-          </Link>
-          <Link
-            href={`/portfolio/${next.slug}`}
-            replace
-            scroll={false}
-            prefetch
+          </a>
+          <a
+            href={caseHref(next.slug)}
+            onClick={(e) => swap(e, next.slug)}
             className="group flex flex-col items-end gap-1 px-6 py-5 text-right transition-colors hover:bg-surface-2 md:px-10"
           >
             <span className="text-label flex items-center gap-1.5 text-fg-subtle">
@@ -81,7 +140,7 @@ export function CaseDrawer({
               <ArrowRight aria-hidden strokeWidth={1.5} className="size-3.5 transition-transform group-hover:translate-x-0.5" />
             </span>
             <span className="text-body-sm text-fg">{next.title}</span>
-          </Link>
+          </a>
         </nav>
       </SheetContent>
     </Sheet>

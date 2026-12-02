@@ -1,11 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
 import type { CaseStudy } from "@/content/case-studies";
 import { cn } from "@/lib/utils";
+import { CaseLink } from "./case-link";
 
 /**
- * Portfolio cell. Links to /portfolio/[slug], which opens in the drawer on soft navigation. The link
- * prefetches the full case study (not only the route shell), so the drawer opens with its content.
+ * Portfolio cell. A click opens the case study in the drawer (case-drawer.tsx); the href is the full
+ * /portfolio/[slug]/ page.
  * Each card spans five rows of a subgrid, so labels, titles, summaries and stacks line up across a row
  * even when one card's copy wraps further than its neighbours'.
  */
@@ -31,14 +31,12 @@ export function CaseCard({ study, index, className }: { study: CaseStudy; index:
         <p className="mt-2 text-body-sm text-fg-muted">{lead.label}</p>
       </div>
       <h3 className="pt-10 text-h3">
-        <Link
-          href={`/portfolio/${study.slug}`}
-          scroll={false}
-          prefetch
+        <CaseLink
+          slug={study.slug}
           className="after:absolute after:inset-0 after:z-10 focus-visible:outline-none after:focus-visible:outline-2 after:focus-visible:-outline-offset-2 after:focus-visible:outline-brand-hi"
         >
           {study.title}
-        </Link>
+        </CaseLink>
       </h3>
       <p className="pt-3 text-body-sm text-fg-muted">{study.summary}</p>
       <ul className="flex flex-wrap content-start gap-1.5 pt-6" aria-label="Technologies">

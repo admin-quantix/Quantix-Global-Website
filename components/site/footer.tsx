@@ -83,8 +83,7 @@ export function Footer() {
   );
 }
 
-/** Cached with Cache Components so the page stays prerendered; refreshes when the cache revalidates. */
-async function CopyrightYear() {
-  "use cache";
+/** Baked in at build time (the site is a static export); the next deploy picks up a new year. */
+function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
 }

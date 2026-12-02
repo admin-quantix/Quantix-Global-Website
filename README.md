@@ -8,7 +8,7 @@ changing layout, color or copy.
 
 ## Stack
 
-- Next.js 16 (App Router, Cache Components, Partial Prefetching) on React 19 and TypeScript
+- Next.js 16 (App Router, static export) on React 19 and TypeScript
 - Tailwind CSS v4 with shadcn/ui primitives (Radix), Lucide icons and `motion` for animation
 - Geist and Geist Mono through `next/font`; OpenGraph images generated with `next/og`
 
@@ -24,16 +24,33 @@ npm run dev        # http://localhost:3000
 | Script              | What it does                         |
 | ------------------- | ------------------------------------ |
 | `npm run dev`       | Development server with Turbopack    |
-| `npm run build`     | Production build (prerenders routes) |
-| `npm run start`     | Serve the production build           |
+| `npm run build`     | Static export to `out/` (then `scripts/flatten-prefetch.mjs` fixes prefetch file names) |
 | `npm run lint`      | ESLint                               |
 | `npm run typecheck` | TypeScript, no emit                  |
+
+To preview the production build, serve `out/` with any static file server, for example `npx serve out`.
+
+## Deploying to AWS Amplify
+
+The site is a **static export**: `npm run build` writes plain HTML, CSS, JS and images to `out/`, and Amplify serves
+them from its CDN. There are no server functions, so there are no cold starts. [amplify.yml](amplify.yml) holds the
+build settings and [customHttp.yml](customHttp.yml) the response headers; Amplify reads both from the repo root.
+
+One-time setup in the Amplify console:
+
+1. **Platform:** the app must be a static host, not SSR. In *App settings → General settings*, the framework should
+   read *Next.js - SSG*. If an earlier deploy made it SSR (*Next.js - SSR*, platform `WEB_COMPUTE`), switch it with
+   `aws amplify update-app --app-id <app-id> --platform WEB` and redeploy.
+2. **404 page:** in *Hosting → Rewrites and redirects*, add source `/<*>`, target `/404.html`, type
+   *404 (Rewrite)*, so unknown URLs get the site's own "Page not found" page.
+
+Things a static export can't do: server actions, middleware, request-time rendering, and the Next.js image optimizer.
+Content changes go live with the next build, and the footer year updates when the site is rebuilt.
 
 ## Where things live
 
 ```
 app/                 Routes, metadata, OG images, sitemap and robots
-  @modal/            Intercepted /portfolio/[slug]: case studies open in a drawer
 components/
   blueprint/         SVG system diagrams and the capability blueprint
   process/           Process timeline

@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { SpotlightRoot } from "@/components/motion/spotlight-root";
 import { Footer } from "@/components/site/footer";
 import { Header, HeaderView } from "@/components/site/header";
+import { CaseDrawerHost } from "@/components/work/case-drawer";
 import { company, SITE_URL } from "@/content/company";
 import { jsonLd, organizationJsonLd } from "@/lib/seo";
 import "./globals.css";
@@ -51,7 +52,7 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children, modal }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`dark ${geist.variable} ${geistMono.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-dvh">
@@ -67,7 +68,9 @@ export default function RootLayout({ children, modal }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
-          {modal}
+          <Suspense fallback={null}>
+            <CaseDrawerHost />
+          </Suspense>
         </MotionProvider>
         <SpotlightRoot />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationJsonLd)} />

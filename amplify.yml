@@ -1,0 +1,20 @@
+# AWS Amplify Hosting build. The site is a static export (next.config.ts: output "export"), so
+# Amplify serves plain files from its CDN: no server functions, so no cold starts.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22 && nvm use 22 # Next.js 16 needs Node 20.9+
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: out
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - .npm/**/*
+      - .next/cache/**/*
