@@ -1,0 +1,117 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
+import { CapabilityBlueprint } from "@/components/blueprint/capability-blueprint";
+import { HeroDiagram } from "@/components/blueprint/hero-diagram";
+import { ProcessTimeline } from "@/components/process/process-timeline";
+import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
+import { FeatureGrid } from "@/components/site/feature-grid";
+import { Section } from "@/components/site/section";
+import { StatsStrip } from "@/components/site/stats-strip";
+import { CaseCard } from "@/components/work/case-card";
+import { caseStudies, featuredCaseSlugs } from "@/content/case-studies";
+import { company } from "@/content/company";
+import { industries, practices } from "@/content/services";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({ description: company.description, path: "/" });
+
+export default function HomePage() {
+  const featured = featuredCaseSlugs.map((slug) => caseStudies.findIndex((c) => c.slug === slug));
+
+  return (
+    <>
+      {/* 00 // Hero */}
+      <section aria-labelledby="hero-title" className="relative overflow-hidden">
+        <BlueprintGround />
+        <div className="shell relative grid gap-12 pt-28 pb-12 md:pt-36 lg:grid-cols-12 lg:gap-6 lg:pb-16 xl:pt-40">
+          <div className="flex flex-col justify-center lg:col-span-6 xl:col-span-6">
+            <p className="text-label">
+              <span className="text-brand-hi">00</span>
+              <span className="text-fg-subtle">{" // "}{company.name} · {company.tagline}</span>
+            </p>
+            <h1 id="hero-title" className="mt-6 text-display">
+              Custom software, <span className="text-fg-muted">engineered end to end.</span>
+            </h1>
+            <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">{company.description}</p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <PrimaryCta href="/contact">Start a project</PrimaryCta>
+              <SecondaryCta href="/portfolio">See selected work</SecondaryCta>
+            </div>
+            <p className="text-meta mt-10 text-fg-subtle">
+              HQ {company.address.city} · {company.coordinates}
+            </p>
+          </div>
+          <div className="lg:col-span-6 xl:col-span-6">
+            <HeroDiagram className="h-auto w-full" />
+          </div>
+        </div>
+        <div className="shell relative pb-16 md:pb-24">
+          <StatsStrip className="rounded-xl" />
+        </div>
+      </section>
+
+      <Section
+        id="capabilities"
+        index="01"
+        label="Capabilities"
+        title="Three services, one blueprint."
+        lead="Select a service to see how it's structured, what we deliver and the technology behind it."
+      >
+        <CapabilityBlueprint />
+      </Section>
+
+      <Section
+        id="practices"
+        index="02"
+        label="Practices"
+        title="Technology excellence."
+        lead="The practices behind our solutions: AI and machine learning, cloud architecture and cybersecurity."
+        surface
+      >
+        <FeatureGrid items={practices} />
+      </Section>
+
+      <Section
+        id="process"
+        index="03"
+        label="Process"
+        title="From discovery to production."
+        lead="One company process, and a specific one for each service. Scroll to follow the work through."
+      >
+        <ProcessTimeline initial="company" />
+      </Section>
+
+      <Section
+        id="work"
+        index="04"
+        label="Selected work"
+        title="Results we can point to."
+        lead="Projects across retail, F&B and enterprise infrastructure. Open one for the stack and outcome."
+      >
+        <div className="cells overflow-hidden rounded-xl md:grid-cols-3">
+          {featured.map((i) => (
+            <CaseCard key={caseStudies[i].slug} study={caseStudies[i]} index={i} />
+          ))}
+        </div>
+        <Link href="/portfolio" className="group mt-8 inline-flex items-center gap-2 text-sm font-medium">
+          <span className="link-underline">All three case studies</span>
+          <ArrowRight aria-hidden strokeWidth={1.5} className="size-4 text-brand-hi transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      </Section>
+
+      <Section
+        id="industries"
+        index="05"
+        label="Industries"
+        title="Industry expertise."
+        lead="Deep domain knowledge across F&B systems, finance and e-commerce."
+        surface
+      >
+        <FeatureGrid items={industries} />
+      </Section>
+
+      <CtaBand index="06" />
+    </>
+  );
+}

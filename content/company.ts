@@ -1,0 +1,99 @@
+/**
+ * Company facts. Every value here comes from the live quantix.global site (audit: DESIGN.md §1).
+ * Change a fact here and it changes everywhere.
+ */
+
+export const SITE_URL = "https://quantix.global";
+
+export const company = {
+  name: "Quantix Global",
+  shortName: "Quantix",
+  tagline: "Driving Innovation",
+  summary: "Custom software, IT consulting and cloud services.",
+  description:
+    "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from Ho Chi Minh City.",
+  email: "admin@quantix.global",
+  phone: "+84 07969 79266",
+  // Dialled in international form, so the leading 0 of the local number is dropped
+  phoneHref: "tel:+84796979266",
+  address: {
+    street: "87A Ham Nghi",
+    locality: "Saigon Ward",
+    city: "Ho Chi Minh City",
+    country: "Vietnam",
+    countryCode: "VN",
+  },
+  /** Approximate city-level coordinates, shown as a drawing annotation. */
+  coordinates: "10.77° N · 106.70° E",
+  mapsUrl:
+    "https://www.google.com/maps/search/?api=1&query=87A%20Ham%20Nghi%2C%20Saigon%20Ward%2C%20Ho%20Chi%20Minh%20City%2C%20Vietnam",
+  hours: [
+    { days: "Monday – Friday", time: "9:00 AM – 6:00 PM" },
+    { days: "Saturday & Sunday", time: "Closed" },
+  ],
+  responsePromise: "We respond within 24 hours on business days.",
+  whyUs: [
+    "24/7 support available",
+    "Free initial consultation",
+    "Expert team of developers",
+    "Proven track record",
+  ],
+} as const;
+
+export const fullAddress = `${company.address.street}, ${company.address.locality}, ${company.address.city}, ${company.address.country}`;
+
+/**
+ * Headline stats. DESIGN.md D3: the live site shows two different sets; the approved default is the
+ * Portfolio-page set below. (Home page set was 500+ / 99% / 24/7 / 10+.)
+ */
+export const stats = [
+  { value: 50, suffix: "+", label: "Projects completed" },
+  { value: 98, suffix: "%", label: "Client satisfaction" },
+  { display: "24/7", label: "Support available" },
+  { value: 5, suffix: "+", label: "Years of experience" },
+] as const satisfies ReadonlyArray<
+  { value: number; suffix: string; label: string } | { display: string; label: string }
+>;
+
+export const about = {
+  eyebrow: "Software & Digital Solutions",
+  headline: "We believe in good ideas, flexibility and precision.",
+  vision:
+    "To be the leading technology partner that transforms businesses through innovative digital solutions, empowering organizations to thrive in the digital age with software development and strategic consulting.",
+  mission:
+    "We deliver exceptional custom software solutions and expert IT consulting services that drive business growth, enhance operational efficiency, and create lasting value for our clients worldwide.",
+  closing:
+    "We're on a mission to enhance the growth of your business with high-quality digital solutions and development.",
+  values: [
+    { title: "Innovation", body: "Embracing new technologies to deliver breakthrough solutions." },
+    { title: "Partnership", body: "Building lasting relationships through trust and collaboration." },
+    { title: "Excellence", body: "Delivering superior quality in every project we undertake." },
+    { title: "Results", body: "Focusing on measurable outcomes that drive business success." },
+  ],
+} as const;
+
+export const careers = {
+  lead: "Build real products with a team that values creativity, growth and work-life balance.",
+  culture: [
+    { title: "Innovation first", body: "We encourage experimentation and breakthrough thinking." },
+    { title: "Continuous learning", body: "Invest in your growth with mentorship and skill development." },
+    { title: "Work-life balance", body: "Healthy boundaries and sustainable work practices." },
+    { title: "Diverse & inclusive", body: "Building a team that represents the world we serve." },
+  ],
+  benefits: [
+    { title: "Competitive salary", body: "Above-market compensation with equity participation." },
+    { title: "Health & wellness", body: "Comprehensive health insurance and wellness programs." },
+    { title: "Learning budget", body: "Annual budget for courses, conferences and certifications." },
+  ],
+  openApplication:
+    "Don't see a perfect match? We're always looking for exceptional talent. Send us your resume and let's explore how you can contribute to our mission.",
+} as const;
+
+export const nav = [
+  { href: "/services", label: "Services" },
+  { href: "/tech-stack", label: "Tech Stack" },
+  { href: "/portfolio", label: "Portfolio" },
+  { href: "/innovation", label: "Innovation" },
+  { href: "/about", label: "About" },
+  { href: "/careers", label: "Careers" },
+] as const;

@@ -1,0 +1,225 @@
+"use client";
+
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { AnimatePresence, LayoutGroup, m } from "motion/react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Magnetic } from "@/components/motion/magnetic";
+import { nav } from "@/content/company";
+import { services } from "@/content/services";
+import { cn } from "@/lib/utils";
+import { Logo } from "./logo";
+import { MobileNav } from "./mobile-nav";
+
+const itemClass =
+  "relative inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm text-fg-muted transition-colors hover:text-fg aria-[current=page]:text-fg data-[active=true]:text-fg";
+
+function ActiveBar() {
+  return (
+    <m.span
+      layoutId="nav-active"
+      aria-hidden
+      className="absolute inset-x-3 -bottom-[14px] h-px bg-brand-hi"
+    />
+  );
+}
+
+function ServicesMenu({ active }: { active: boolean }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    const onDown = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [open]);
+
+  const schedule = (next: boolean, delay: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(next), delay);
+  };
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === "mouse" && schedule(true, 80)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && schedule(false, 140)}
+      onBlur={(e) => {
+        if (!wrapRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        className={itemClass}
+        data-active={active}
+        aria-expanded={open}
+        aria-controls="services-menu"
+        onClick={() => {
+          window.clearTimeout(timer.current);
+          setOpen((v) => !v);
+        }}
+      >
+        Services
+        <ChevronDown
+          aria-hidden
+          strokeWidth={1.5}
+          className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")}
+        />
+        {active && <ActiveBar />}
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <m.div
+            id="services-menu"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute top-full left-0 w-[560px] pt-[15px]"
+          >
+            <ul className="cells grid-cols-2 overflow-hidden rounded-b-xl bg-surface-1">
+              <li className="col-span-2 !bg-surface-1">
+                <Link
+                  href="/services"
+                  onClick={() => setOpen(false)}
+                  className="group flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-2"
+                >
+                  <span>
+                    <span className="block text-sm font-medium text-fg">All services</span>
+                    <span className="block text-body-sm text-fg-muted">
+                      Capabilities, delivery process and cloud platforms
+                    </span>
+                  </span>
+                  <ArrowRight
+                    aria-hidden
+                    strokeWidth={1.5}
+                    className="size-4 text-fg-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-fg"
+                  />
+                </Link>
+              </li>
+              {services.map((service) => (
+                <li key={service.slug} className="!bg-surface-1 last:col-span-2">
+                  <Link
+                    href={`/services/${service.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="block h-full px-5 py-4 transition-colors hover:bg-surface-2"
+                  >
+                    <span className="text-label text-brand-hi">{service.index}</span>
+                    <span className="mt-1 block text-sm font-medium text-fg">{service.title}</span>
+                    <span className="mt-0.5 block text-body-sm text-fg-muted">{service.summary}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** Reads the route, so it renders inside a Suspense boundary (Cache Components). */
+export function Header() {
+  return <HeaderView pathname={usePathname()} />;
+}
+
+/** Pure view; also used as the Suspense fallback with an empty pathname. */
+export function HeaderView({ pathname }: { pathname: string }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    const frame = requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-300",
+        scrolled
+          ? "border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70"
+          : "border-transparent bg-transparent"
+      )}
+    >
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:text-white"
+      >
+        Skip to content
+      </a>
+      <div className="shell flex h-16 items-center justify-between gap-6">
+        <Link href="/" aria-label="Quantix Global home" className="-m-1 rounded-md p-1">
+          <Logo className="h-9" />
+        </Link>
+
+        <nav aria-label="Primary" className="hidden lg:block">
+          <LayoutGroup id="primary-nav">
+            <ul className="flex items-center gap-0.5">
+              <li>
+                <ServicesMenu active={isActive("/services")} />
+              </li>
+              {nav.slice(1).map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={itemClass}
+                      aria-current={active ? "page" : undefined}
+                    >
+                      {item.label}
+                      {active && <ActiveBar />}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </LayoutGroup>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Magnetic className="hidden sm:inline-flex">
+            <Button asChild size="sm" className="pr-3">
+              <Link href="/contact">
+                Contact
+                <ArrowRight
+                  aria-hidden
+                  strokeWidth={1.5}
+                  className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+                />
+              </Link>
+            </Button>
+          </Magnetic>
+          <MobileNav pathname={pathname} />
+        </div>
+      </div>
+    </header>
+  );
+}
