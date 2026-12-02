@@ -306,6 +306,7 @@ All motion uses `motion` with `LazyMotion` + `domAnimation` (≈15 kB) and `m.*`
 | Services menu | Hover/focus mega-panel listing the 3 services with one-line summaries (shadcn `NavigationMenu`), keyboard operable |
 | Section reveal | Fade + 8px rise, once, `whileInView` with `amount: 0.3`. Never on above-the-fold content, which avoids LCP and CLS cost. |
 | Stats | Numbers count up once on first view (tabular nums, so the layout doesn't shift). Reduced motion shows the final value immediately. |
+| Page transitions | **Pixel dissolve** (`components/motion/pixel-transition.tsx`): a full-screen canvas fills cell by cell in random order (~380ms, ground color with ~7% lit `--line-strong` cells and ~1% `--brand-hi`), the route changes behind it, then cells clear in a new random order (~520ms). Back/forward cover at once and dissolve out. Skipped for same-page links, the case drawer, new-tab clicks and reduced motion. Added 2026-12 at the owner's request. |
 | Links | 1px underline that grows from left on hover; external links carry a Lucide `ArrowUpRight` |
 | Focus | `:focus-visible`: 2px `--focus` ring with 2px offset, on every interactive element |
 

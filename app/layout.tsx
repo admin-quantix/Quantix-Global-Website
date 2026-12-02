@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { PixelTransition } from "@/components/motion/pixel-transition";
 import { SpotlightRoot } from "@/components/motion/spotlight-root";
 import { Footer } from "@/components/site/footer";
 import { Header, HeaderView } from "@/components/site/header";
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
         </MotionProvider>
         <SpotlightRoot />
+        <PixelTransition />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationJsonLd)} />
       </body>
     </html>

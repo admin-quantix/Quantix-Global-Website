@@ -10,6 +10,7 @@ export function CaseLink({ slug, className, children }: { slug: string; classNam
   return (
     <a
       href={`/portfolio/${slug}/`}
+      data-no-transition // opens the drawer, not a new page
       className={className}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;

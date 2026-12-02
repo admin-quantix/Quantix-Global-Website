@@ -122,6 +122,7 @@ function CaseDrawer({
           <a
             href={caseHref(prev.slug)}
             onClick={(e) => swap(e, prev.slug)}
+            data-no-transition
             className="group flex flex-col gap-1 border-r border-line px-6 py-5 transition-colors hover:bg-surface-2 md:px-10"
           >
             <span className="text-label flex items-center gap-1.5 text-fg-subtle">
@@ -133,6 +134,7 @@ function CaseDrawer({
           <a
             href={caseHref(next.slug)}
             onClick={(e) => swap(e, next.slug)}
+            data-no-transition
             className="group flex flex-col items-end gap-1 px-6 py-5 text-right transition-colors hover:bg-surface-2 md:px-10"
           >
             <span className="text-label flex items-center gap-1.5 text-fg-subtle">
