@@ -369,3 +369,24 @@
     stroke-dasharray: none;
   }
 }
+
+/* Page transition (components/motion/page-transition.tsx): the page content blurs and fades out,
+   the route changes, then the new page sharpens in. The fixed header stays put. */
+:root[data-page-transition] :is(#main, #main ~ footer) {
+  will-change: filter, opacity;
+}
+:root[data-page-transition="out"] :is(#main, #main ~ footer),
+:root[data-page-transition="hidden"] :is(#main, #main ~ footer) {
+  filter: blur(14px);
+  opacity: 0;
+}
+:root[data-page-transition="out"] :is(#main, #main ~ footer) {
+  transition:
+    filter 280ms cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 280ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+:root[data-page-transition="in"] :is(#main, #main ~ footer) {
+  transition:
+    filter 480ms var(--ease-quint),
+    opacity 480ms var(--ease-quint);
+}

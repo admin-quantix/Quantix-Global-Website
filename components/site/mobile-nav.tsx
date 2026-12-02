@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 
 export function MobileNav({ pathname }: { pathname: string }) {
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // The menu closes whenever the page changes. A link click alone can't be relied on: the pixel page
-  // transition (pixel-transition.tsx) prevents the click's default, so SheetClose skips its own close.
+  // The menu closes whenever the page changes. A link click alone can't be relied on: the page
+  // transition (page-transition.tsx) prevents the click's default, so SheetClose skips its own close.
   const [openOn, setOpenOn] = useState<string | null>(null);
 
   return (
