@@ -308,6 +308,7 @@ All motion uses `motion` with `LazyMotion` + `domAnimation` (≈15 kB) and `m.*`
 | Stats | Numbers count up once on first view (tabular nums, so the layout doesn't shift). Reduced motion shows the final value immediately. |
 | Page transitions | **Blur** (`components/motion/page-transition.tsx` + `:root[data-page-transition]` in `globals.css`): the page content blurs to 14px and fades out (280ms, ease-in), the route changes behind it, then the new page sharpens and fades in (480ms, `--ease-quint`). The fixed header stays sharp. Back/forward hide at once and sharpen in. Skipped for same-page links, the case drawer, new-tab clicks and reduced motion. Added 2026-12 at the owner's request (replaced an earlier pixel dissolve).
 | First-load reveal | Pure CSS (`@keyframes page-reveal` in `globals.css`): on a full page load, main + footer sharpen in from blur(16px) / opacity 0.05 (720ms, `--ease-quint`, 40ms delay). It runs from the first paint of the static HTML, without JS, and once per load, because #main is never re-mounted. The start opacity stays above 0 on purpose: opacity-0 content holds LCP back (Lighthouse LCP went 2.1 s → 9.5 s). Off under reduced motion. Added 2026-12 at the owner's request. |
+| Page preloading | `components/motion/route-preloader.tsx`, mounted in the root layout: after the first page's load event it waits for idle time and `router.prefetch`es every page in `lib/routes.ts`, two per idle slot. Top-level pages go first, then services and case studies. Later clicks render from the prefetched data, and only a small page chunk is still fetched on click. Off on Save-Data or 2G. `lib/routes.ts` is also the sitemap's page list, so a new page needs adding there once. Added 2026-12 at the owner's request. |
 | Links | 1px underline that grows from left on hover; external links carry a Lucide `ArrowUpRight` |
 | Focus | `:focus-visible`: 2px `--focus` ring with 2px offset, on every interactive element |
 
@@ -332,7 +333,7 @@ components/
   work/                 case-card, case-drawer, case-view
   motion/               spotlight, magnetic, reveal, count-up, motion-provider (LazyMotion)
 content/                company.ts, services.ts, processes.ts, case-studies.ts, tech.ts, innovation.ts, careers.ts
-lib/                    utils (cn), SEO helpers, OG renderer
+lib/                    utils (cn), SEO helpers, OG renderer, routes (every page: sitemap + preloader)
 ```
 - **Content is typed data in `content/`**. Components never hard-code business facts, so a stat or address changes in one place.
 - Server Components by default. Client islands only for the header (scroll state), Capability Blueprint, Process Timeline, drawer, blueprint loops and motion wrappers.
