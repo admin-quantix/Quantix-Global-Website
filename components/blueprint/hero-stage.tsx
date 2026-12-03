@@ -22,6 +22,9 @@ import type { HeroScene } from "./hero-scene";
  */
 
 const FALLBACK_MS = 10000;
+/** Zoom slider range; 1 is the default framing. */
+const ZOOM_MIN = 0.75;
+const ZOOM_MAX = 2.5;
 
 type Stage = "loading" | "3d" | "2d";
 
@@ -40,6 +43,8 @@ function hasGpuWebGL() {
 export function HeroStage({ children }: { children: React.ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>("loading");
+  const [zoom, setZoom] = useState(1);
+  const sceneRef = useRef<HeroScene | undefined>(undefined);
 
   useEffect(() => {
     const mode = new URLSearchParams(location.search).get("hero3d");
@@ -50,7 +55,7 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
       if (cancelled) return;
       cancelled = true;
       scene?.dispose();
-      scene = undefined;
+      scene = sceneRef.current = undefined;
       setStage("2d");
     };
     const timer = window.setTimeout(fallBack, FALLBACK_MS);
@@ -73,6 +78,7 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
           },
           onLost: fallBack,
         });
+        sceneRef.current = scene;
       } catch {
         fallBack(); // no WebGL context, renderer error, or the chunk failed to load
       }
@@ -82,6 +88,7 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
       cancelled = true;
       window.clearTimeout(timer);
       scene?.dispose();
+      sceneRef.current = undefined;
     };
   }, []);
 
@@ -96,6 +103,39 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
           </p>
         )}
       </div>
+      {/* Outside the aria-hidden host so the slider stays reachable by keyboard and screen readers.
+          Sits at the bottom-left of the drawing area. */}
+      {stage === "3d" && (
+        <div className="text-label absolute bottom-[15%] left-0 mb-2 ml-3 flex items-center gap-3 text-fg-subtle">
+          <label htmlFor="hero-zoom">Zoom</label>
+          <input
+            id="hero-zoom"
+            type="range"
+            min={ZOOM_MIN}
+            max={ZOOM_MAX}
+            step={0.05}
+            value={zoom}
+            aria-valuetext={`${Math.round(zoom * 100)}%`}
+            onChange={(e) => {
+              const z = Number(e.target.value);
+              setZoom(z);
+              sceneRef.current?.setZoom(z);
+            }}
+            className="h-1 w-24 cursor-pointer accent-brand-hi sm:w-32"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              setZoom(1);
+              sceneRef.current?.resetView();
+            }}
+            className="rounded-sm px-1 hover:text-fg"
+          >
+            Reset
+          </button>
+          <span aria-hidden className="hidden sm:inline">· Drag to rotate</span>
+        </div>
+      )}
     </div>
   );
 }

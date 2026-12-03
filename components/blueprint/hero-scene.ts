@@ -130,7 +130,13 @@ const easeOutQuint = (t: number) => 1 - Math.pow(1 - t, 5);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
-export type HeroScene = { dispose: () => void };
+export type HeroScene = {
+  dispose: () => void;
+  /** 1 = the default framing; above 1 moves the camera in. */
+  setZoom: (zoom: number) => void;
+  /** Back to the default angle and zoom. */
+  resetView: () => void;
+};
 
 export function mountHeroScene(
   host: HTMLElement,
@@ -571,6 +577,41 @@ export function mountHeroScene(
   };
   if (!still) window.addEventListener("pointermove", onPointer, { passive: true });
 
+  // Drag to orbit the model, and the zoom slider. Targets are eased toward in the frame loop
+  // (applied at once in still mode, which renders one frame per change).
+  const view = { yaw: 0, pitch: 0, zoom: 1, sYaw: 0, sPitch: 0, sZoom: 1 };
+  let drag: { id: number; x: number; y: number } | null = null;
+  const kick = () => {
+    if (started && visible && !raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+  };
+  const onDown = (e: PointerEvent) => {
+    if (e.button !== 0 || drag) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+    canvas.dataset.dragging = "";
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    view.yaw -= (e.clientX - drag.x) * 0.4;
+    // Base pitch is 27°: keep the camera between 5° and 80° above the plates.
+    view.pitch = Math.min(53, Math.max(-22, view.pitch + (e.clientY - drag.y) * 0.25));
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    kick();
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null;
+    delete canvas.dataset.dragging;
+  };
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+
   // Loop, paused while off-screen.
   let t0 = performance.now();
   let last = t0;
@@ -603,16 +644,21 @@ export function mountHeroScene(
       obj.visible = lateK > 0;
     }
 
-    // Camera: slow sway plus a little pointer parallax.
+    // Camera: slow sway, a little pointer parallax, plus the user's drag and zoom.
     pointer.sx += (pointer.x - pointer.sx) * 0.05;
     pointer.sy += (pointer.y - pointer.sy) * 0.05;
+    const ease = still ? 1 : 1 - Math.pow(1 - 0.2, dt / 16.7);
+    view.sYaw += (view.yaw - view.sYaw) * ease;
+    view.sPitch += (view.pitch - view.sPitch) * ease;
+    view.sZoom += (view.zoom - view.sZoom) * ease;
     const sway = still ? 0 : 6 * Math.sin((t / 12000) * Math.PI * 2);
-    const yaw = ((-20 + sway - pointer.sx * 6) * Math.PI) / 180;
-    const pitch = ((27 + pointer.sy * 3) * Math.PI) / 180;
+    const yaw = ((-20 + sway - pointer.sx * 6 + view.sYaw) * Math.PI) / 180;
+    const pitch = ((27 + pointer.sy * 3 + view.sPitch) * Math.PI) / 180;
+    const dist = distance / view.sZoom;
     camera.position.set(
-      Math.sin(yaw) * Math.cos(pitch) * distance,
-      Math.sin(pitch) * distance,
-      Math.cos(yaw) * Math.cos(pitch) * distance,
+      Math.sin(yaw) * Math.cos(pitch) * dist,
+      Math.sin(pitch) * dist,
+      Math.cos(yaw) * Math.cos(pitch) * dist,
     );
     camera.lookAt(0, -6, 0);
 
@@ -719,6 +765,15 @@ export function mountHeroScene(
   })();
 
   return {
+    setZoom(zoom) {
+      view.zoom = Math.min(4, Math.max(0.5, zoom)); // the slider's range is narrower (hero-stage.tsx)
+      kick();
+    },
+    resetView() {
+      view.yaw = view.pitch = 0;
+      view.zoom = 1;
+      kick();
+    },
     dispose() {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
@@ -727,6 +782,10 @@ export function mountHeroScene(
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("webglcontextlost", onLostCtx);
       scene.traverse((obj: Object3D) => {
         const o = obj as Partial<Mesh>;

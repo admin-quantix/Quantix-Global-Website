@@ -423,6 +423,12 @@
 }
 [data-hero-stage="3d"] [data-hero-canvas] {
   opacity: 1;
+  pointer-events: auto; /* drag to rotate (hero-scene.ts); the host div itself ignores the pointer */
+  cursor: grab;
+  touch-action: pan-y; /* touch: horizontal drags rotate, vertical drags still scroll the page */
+}
+[data-hero-stage="3d"] [data-hero-canvas][data-dragging] {
+  cursor: grabbing;
 }
 .hero-loading {
   animation: hero-loading 1.6s ease-in-out infinite;
