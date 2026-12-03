@@ -390,3 +390,20 @@
     filter 480ms var(--ease-quint),
     opacity 480ms var(--ease-quint);
 }
+
+/* First-load reveal: the page content starts blurred and transparent and sharpens in. It is pure CSS,
+   so it plays from the first paint of the static HTML without waiting for JS. #main and the footer
+   live in the root layout and are never re-mounted, so it plays once per full load, not on client
+   navigations (those use the transition above). Fill mode is `backwards` so that once it ends it
+   no longer holds filter/opacity and the transition rules above can take over. */
+@keyframes page-reveal {
+  from {
+    filter: blur(16px);
+    opacity: 0.05; /* not 0: Chrome doesn't count opacity-0 content as painted, which would hold LCP back until the reveal ends */
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(#main, #main ~ footer) {
+    animation: page-reveal 720ms var(--ease-quint) 40ms backwards;
+  }
+}
