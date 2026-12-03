@@ -55,7 +55,7 @@ export function HeroDiagram({ className }: { className?: string }) {
       <Label x={24} y={34} tone="muted">QX-01 · SYSTEM OVERVIEW</Label>
       <Label x={W - 24} y={34} anchor="end">SCALE 1:1</Label>
 
-      {/* The drawing. hero-stage.tsx swaps this (and the loop) for the 3D scene once it loads. */}
+      {/* The 2D drawing: hidden by default (the 3D scene draws here instead); shown only when the 3D fails or without JS. See hero-stage.tsx. */}
       <g data-hero-plot>
         {/* 01 Clients */}
         <Label x={24} y={ROW.clients - 8} delay={0}>01 CLIENTS</Label>

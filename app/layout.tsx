@@ -59,9 +59,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`dark ${geist.variable} ${geistMono.variable}`} data-scroll-behavior="smooth">
       <body className="min-h-dvh">
-        {/* Scroll reveals start hidden in the server HTML; without JS, show everything. */}
+        {/* Scroll reveals start hidden in the server HTML; without JS, show everything. The hero's 3D
+            drawing needs JS, so show its 2D SVG drawing instead. */}
         <noscript>
-          <style>{"[style*=\"opacity:0\"]{opacity:1!important;transform:none!important}"}</style>
+          <style>
+            {"[style*=\"opacity:0\"]{opacity:1!important;transform:none!important}" +
+              "[data-hero-plot]{display:inline!important}.hero-loading{display:none}"}
+          </style>
         </noscript>
         <MotionProvider>
           <Suspense fallback={<HeaderView pathname="" />}>

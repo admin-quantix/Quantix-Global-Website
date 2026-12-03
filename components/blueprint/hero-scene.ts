@@ -36,7 +36,7 @@ import {
  * pointer a little.
  *
  * Coordinates reuse the SVG's x positions (so lanes and boxes line up with the 2D sheet) with y
- * as height. Loaded lazily by hero-stage.tsx; nothing here runs during first paint.
+ * as height. Loaded by hero-stage.tsx as soon as the page hydrates, as its own chunk.
  */
 
 const C = {
@@ -65,7 +65,13 @@ const ORDER = { plate: 0, face: 1, label: 2, glow: 3 } as const;
 
 type Level = keyof typeof LEVEL;
 type NodeSpec = { x: number; w: number; label?: string; sub?: string };
-type Hot = { box: { x0: number; x1: number; y0: number; y1: number }; edges: LineBasicMaterial; face: MeshBasicMaterial; heat: number; tint: Color };
+type Hot = {
+  box: { x0: number; x1: number; y0: number; y1: number };
+  edges: LineBasicMaterial;
+  face: MeshBasicMaterial;
+  heat: number;
+  tint: Color;
+};
 
 const NODES: Record<Level, NodeSpec[]> = {
   clients: [
@@ -74,8 +80,16 @@ const NODES: Record<Level, NodeSpec[]> = {
     { x: 312, w: 128, label: "DESKTOP", sub: "ELECTRON" },
   ],
   api: [{ x: 24, w: 416, label: "API · SYSTEM INTEGRATION" }],
-  services: ["NODE.JS", "PYTHON", "GO", "JAVA"].map((label, i) => ({ x: 24 + i * 108, w: 92, label })),
-  data: ["POSTGRESQL", "MONGODB", "REDIS"].map((label, i) => ({ x: 24 + i * 144, w: 128, label })),
+  services: ["NODE.JS", "PYTHON", "GO", "JAVA"].map((label, i) => ({
+    x: 24 + i * 108,
+    w: 92,
+    label,
+  })),
+  data: ["POSTGRESQL", "MONGODB", "REDIS"].map((label, i) => ({
+    x: 24 + i * 144,
+    w: 128,
+    label,
+  })),
   cloud: [
     { x: 24, w: 139, label: "AWS" },
     { x: 163, w: 138, label: "AZURE" },
@@ -120,7 +134,18 @@ export type HeroScene = { dispose: () => void };
 
 export function mountHeroScene(
   host: HTMLElement,
-  { onReady, onLost, force = false }: { onReady: () => void; onLost: () => void; force?: boolean },
+  {
+    onReady,
+    onLost,
+    force = false,
+    still = false,
+  }: {
+    onReady: () => void;
+    onLost: () => void;
+    force?: boolean;
+    /** Reduced motion: one assembled frame, no animation, re-rendered only on resize. */
+    still?: boolean;
+  },
 ): HeroScene {
   // failIfMajorPerformanceCaveat: no software rendering (hero-stage.tsx also screens for it first).
   const renderer = new WebGLRenderer({
@@ -141,7 +166,8 @@ export function mountHeroScene(
   const textures: Texture[] = [];
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   const mono =
-    getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim() || "ui-monospace, monospace";
+    getComputedStyle(document.documentElement).getPropertyValue("--font-geist-mono").trim() ||
+    "ui-monospace, monospace";
 
   /** A text label as a plane `size` world units tall, anchored at its left, centre or right edge. */
   const text = (value: string, size: number, color: string, align: "left" | "center" | "right" = "center") => {
@@ -163,6 +189,7 @@ export function mountHeroScene(
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = maxAniso;
     textures.push(map);
+    renderer.initTexture(map); // upload now, inside its build step, not all at once in the first frame
     const geo = new PlaneGeometry(w / PX, h / PX);
     geo.translate(align === "left" ? w / PX / 2 : align === "right" ? -w / PX / 2 : 0, 0, 0);
     const mesh = new Mesh(geo, new MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
@@ -207,115 +234,186 @@ export function mountHeroScene(
     for (let x = -120; x <= 720; x += 24) pts.push(x, -40, -240, x, -40, 240);
     const g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(pts, 3));
-    model.add(new LineSegments(g, new LineBasicMaterial({ color: C.line, transparent: true, opacity: 0.55 })));
+    model.add(
+      new LineSegments(
+        g,
+        new LineBasicMaterial({
+          color: C.line,
+          transparent: true,
+          opacity: 0.55,
+        }),
+      ),
+    );
   }
+
+  // The scene is built in steps (one per level, then rails/wires, then lanes) with a yield between
+  // each, so building it is several short tasks rather than one long one. See the start-up below.
+  const steps: (() => void)[] = [];
 
   // Levels: plate + grid + nodes + labels, one group each so the intro can assemble them.
   const hot: Hot[] = [];
   const plates: { level: number; edges: LineBasicMaterial }[] = [];
   const levels: { group: Group; level: number }[] = [];
-  (Object.keys(NODES) as Level[]).forEach((key) => {
-    const level = LEVEL[key];
-    const group = new Group();
-    group.position.y = y(key);
-    model.add(group);
-    levels.push({ group, level });
+  (Object.keys(NODES) as Level[]).forEach((key) =>
+    steps.push(() => {
+      const level = LEVEL[key];
+      const group = new Group();
+      group.position.y = y(key);
+      model.add(group);
+      levels.push({ group, level });
 
-    const plate = box(
-      PLATE.x1 - PLATE.x0,
-      PLATE.t,
-      PLATE.depth,
-      [(PLATE.x0 + PLATE.x1) / 2, -PLATE.t / 2, 0],
-      new MeshBasicMaterial({ color: C.surface, transparent: true, opacity: 0.55, depthWrite: false }),
-      C.lineStrong,
-      { order: ORDER.plate },
-    );
-    group.add(plate.mesh, plate.edges);
-    plates.push({ level, edges: plate.edgeMat });
+      const plate = box(
+        PLATE.x1 - PLATE.x0,
+        PLATE.t,
+        PLATE.depth,
+        [(PLATE.x0 + PLATE.x1) / 2, -PLATE.t / 2, 0],
+        new MeshBasicMaterial({
+          color: C.surface,
+          transparent: true,
+          opacity: 0.55,
+          depthWrite: false,
+        }),
+        C.lineStrong,
+        { order: ORDER.plate },
+      );
+      group.add(plate.mesh, plate.edges);
+      plates.push({ level, edges: plate.edgeMat });
 
-    const grid: number[] = [];
-    for (let x = PLATE.x0 + 24; x < PLATE.x1; x += 24) grid.push(x, 0.2, -PLATE.depth / 2, x, 0.2, PLATE.depth / 2);
-    for (let z = -PLATE.depth / 2 + 32; z < PLATE.depth / 2; z += 32) grid.push(PLATE.x0, 0.2, z, PLATE.x1, 0.2, z);
-    const gridGeo = new BufferGeometry();
-    gridGeo.setAttribute("position", new Float32BufferAttribute(grid, 3));
-    group.add(new LineSegments(gridGeo, new LineBasicMaterial({ color: C.line, transparent: true, opacity: 0.9 })));
+      const grid: number[] = [];
+      for (let x = PLATE.x0 + 24; x < PLATE.x1; x += 24) grid.push(x, 0.2, -PLATE.depth / 2, x, 0.2, PLATE.depth / 2);
+      for (let z = -PLATE.depth / 2 + 32; z < PLATE.depth / 2; z += 32) grid.push(PLATE.x0, 0.2, z, PLATE.x1, 0.2, z);
+      const gridGeo = new BufferGeometry();
+      gridGeo.setAttribute("position", new Float32BufferAttribute(grid, 3));
+      group.add(
+        new LineSegments(
+          gridGeo,
+          new LineBasicMaterial({
+            color: C.line,
+            transparent: true,
+            opacity: 0.9,
+          }),
+        ),
+      );
 
-    for (const n of NODES[key]) {
-      const face = new MeshBasicMaterial({ color: C.surface, transparent: true, opacity: 0.82, depthWrite: false });
-      const node = box(n.w, NH, ND, [n.x + n.w / 2, NH / 2, 0], face, C.blueprint);
-      group.add(node.mesh, node.edges);
-      hot.push({
-        box: { x0: n.x, x1: n.x + n.w, y0: y(key), y1: y(key) + NH },
-        edges: node.edgeMat,
-        face,
-        heat: 0,
-        tint: new Color(C.brand),
-      });
-      if (n.label) {
-        const name = text(n.label, 9, n.sub ? C.fg : C.muted);
-        name.position.set(n.x + n.w / 2, NH / 2 + (n.sub ? 3.8 : 0), ND / 2 + 0.6);
-        group.add(name);
+      for (const n of NODES[key]) {
+        const face = new MeshBasicMaterial({
+          color: C.surface,
+          transparent: true,
+          opacity: 0.82,
+          depthWrite: false,
+        });
+        const node = box(n.w, NH, ND, [n.x + n.w / 2, NH / 2, 0], face, C.blueprint);
+        group.add(node.mesh, node.edges);
+        hot.push({
+          box: { x0: n.x, x1: n.x + n.w, y0: y(key), y1: y(key) + NH },
+          edges: node.edgeMat,
+          face,
+          heat: 0,
+          tint: new Color(C.brand),
+        });
+        if (n.label) {
+          const name = text(n.label, 9, n.sub ? C.fg : C.muted);
+          name.position.set(n.x + n.w / 2, NH / 2 + (n.sub ? 3.8 : 0), ND / 2 + 0.6);
+          group.add(name);
+        }
+        if (n.sub) {
+          const sub = text(n.sub, 6.4, C.subtle);
+          sub.position.set(n.x + n.w / 2, NH / 2 - 5.2, ND / 2 + 0.6);
+          group.add(sub);
+        }
       }
-      if (n.sub) {
-        const sub = text(n.sub, 6.4, C.subtle);
-        sub.position.set(n.x + n.w / 2, NH / 2 - 5.2, ND / 2 + 0.6);
-        group.add(sub);
-      }
-    }
 
-    // Layer tag left of the plate, level with its nodes' fronts, like the SVG's row labels.
-    const tag = text(LAYER_LABEL[key], 8, C.subtle, "right");
-    tag.position.set(PLATE.x0 - 8, NH / 2, ND / 2);
-    group.add(tag);
-  });
+      // Layer tag left of the plate, level with its nodes' fronts, like the SVG's row labels.
+      const tag = text(LAYER_LABEL[key], 8, C.subtle, "right");
+      tag.position.set(PLATE.x0 - 8, NH / 2, ND / 2);
+      group.add(tag);
+    }),
+  );
 
   // Rails, wires and taps fade in once the stack has assembled.
-  const late: { mat: LineBasicMaterial | MeshBasicMaterial | LineDashedMaterial; to: number }[] = [];
+  const late: {
+    obj: Object3D;
+    mat: LineBasicMaterial | MeshBasicMaterial | LineDashedMaterial;
+    to: number;
+  }[] = [];
   const top = y("clients") + NH;
-  RAILS.forEach((rail) => {
-    const face = new MeshBasicMaterial({ color: C.surface, transparent: true, opacity: 0, depthWrite: false });
-    const r = box(40, top + PLATE.t, ND, [rail.x + 20, (top - PLATE.t) / 2, 0], face, C.blueprint, { edgeOpacity: 0.999 });
-    model.add(r.mesh, r.edges);
-    late.push({ mat: face, to: 0.7 }, { mat: r.edgeMat, to: 0.9 });
-    const label = text(rail.label, 7.4, C.muted);
-    label.rotation.z = Math.PI / 2;
-    label.position.set(rail.x + 20, top / 2, ND / 2 + 0.6);
-    (label.material as MeshBasicMaterial).opacity = 0;
-    model.add(label);
-    late.push({ mat: label.material as MeshBasicMaterial, to: 1 });
-  });
-  {
-    const taps: number[] = [];
-    for (const key of Object.keys(LEVEL) as Level[]) {
-      const h = y(key) + NH / 2;
-      taps.push(PLATE.x1 - 8, h, 0, 464, h, 0, 504, h, 0, 520, h, 0);
-    }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(taps, 3));
-    const seg = new LineSegments(g, new LineDashedMaterial({ color: C.blueprint, dashSize: 3, gapSize: 3, transparent: true, opacity: 0 }));
-    seg.computeLineDistances();
-    model.add(seg);
-    late.push({ mat: seg.material as LineDashedMaterial, to: 0.8 });
-
-    const wires: number[] = [];
-    const v = (x: number, from: Level, to: Level) => wires.push(x, y(from) - PLATE.t, 0, x, y(to) + NH, 0);
-    [88, 232, 376].forEach((x) => v(x, "clients", "api"));
-    [70, 178, 286, 394].forEach((x) => v(x, "api", "services"));
-    [88, 232, 376].forEach((x) => v(x, "data", "cloud"));
-    [
-      [70, 88],
-      [178, 232],
-      [286, 376],
-      [394, 376],
-    ].forEach(([s, d]) => {
-      wires.push(s, y("services") - PLATE.t, 0, s, mid, 0, s, mid, 0, d, mid, 0, d, mid, 0, d, y("data") + NH, 0);
+  steps.push(() => {
+    RAILS.forEach((rail) => {
+      const face = new MeshBasicMaterial({
+        color: C.surface,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      });
+      const r = box(40, top + PLATE.t, ND, [rail.x + 20, (top - PLATE.t) / 2, 0], face, C.blueprint, {
+        edgeOpacity: 0.999,
+      });
+      model.add(r.mesh, r.edges);
+      late.push({ obj: r.mesh, mat: face, to: 0.7 }, { obj: r.edges, mat: r.edgeMat, to: 0.9 });
+      const label = text(rail.label, 7.4, C.muted);
+      label.rotation.z = Math.PI / 2;
+      label.position.set(rail.x + 20, top / 2, ND / 2 + 0.6);
+      (label.material as MeshBasicMaterial).opacity = 0;
+      model.add(label);
+      late.push({
+        obj: label,
+        mat: label.material as MeshBasicMaterial,
+        to: 1,
+      });
     });
-    const wg = new BufferGeometry();
-    wg.setAttribute("position", new Float32BufferAttribute(wires, 3));
-    const wireLines = new LineSegments(wg, new LineBasicMaterial({ color: C.blueprint, transparent: true, opacity: 0 }));
-    model.add(wireLines);
-    late.push({ mat: wireLines.material as LineBasicMaterial, to: 0.65 });
-  }
+    {
+      const taps: number[] = [];
+      for (const key of Object.keys(LEVEL) as Level[]) {
+        const h = y(key) + NH / 2;
+        taps.push(PLATE.x1 - 8, h, 0, 464, h, 0, 504, h, 0, 520, h, 0);
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new Float32BufferAttribute(taps, 3));
+      const seg = new LineSegments(
+        g,
+        new LineDashedMaterial({
+          color: C.blueprint,
+          dashSize: 3,
+          gapSize: 3,
+          transparent: true,
+          opacity: 0,
+        }),
+      );
+      seg.computeLineDistances();
+      model.add(seg);
+      late.push({ obj: seg, mat: seg.material as LineDashedMaterial, to: 0.8 });
+
+      const wires: number[] = [];
+      const v = (x: number, from: Level, to: Level) => wires.push(x, y(from) - PLATE.t, 0, x, y(to) + NH, 0);
+      [88, 232, 376].forEach((x) => v(x, "clients", "api"));
+      [70, 178, 286, 394].forEach((x) => v(x, "api", "services"));
+      [88, 232, 376].forEach((x) => v(x, "data", "cloud"));
+      [
+        [70, 88],
+        [178, 232],
+        [286, 376],
+        [394, 376],
+      ].forEach(([s, d]) => {
+        wires.push(s, y("services") - PLATE.t, 0, s, mid, 0, s, mid, 0, d, mid, 0, d, mid, 0, d, y("data") + NH, 0);
+      });
+      const wg = new BufferGeometry();
+      wg.setAttribute("position", new Float32BufferAttribute(wires, 3));
+      const wireLines = new LineSegments(
+        wg,
+        new LineBasicMaterial({
+          color: C.blueprint,
+          transparent: true,
+          opacity: 0,
+        }),
+      );
+      model.add(wireLines);
+      late.push({
+        obj: wireLines,
+        mat: wireLines.material as LineBasicMaterial,
+        to: 0.65,
+      });
+    }
+  });
 
   // Request/reply traces: one dense line per lane with a normalised distance attribute, lit by a shader.
   const glowTex = (() => {
@@ -336,7 +434,11 @@ export function mountHeroScene(
 
   const traceShader = (color: string, reverse: boolean) =>
     new ShaderMaterial({
-      uniforms: { head: { value: -1 }, color: { value: new Color(color) }, fade: { value: 1 } },
+      uniforms: {
+        head: { value: -1 },
+        color: { value: new Color(color) },
+        fade: { value: 1 },
+      },
       vertexShader: `attribute float d; varying float vD;
         void main() { vD = d; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: `uniform float head; uniform vec3 color; uniform float fade; varying float vD;
@@ -351,38 +453,71 @@ export function mountHeroScene(
       blending: AdditiveBlending,
     });
 
-  const lanes = LANES.map((pts) => {
-    const dense: Vector3[] = [];
-    const dist: number[] = [];
-    let total = 0;
-    for (let i = 1; i < pts.length; i++) {
-      const a = new Vector3(pts[i - 1][0], pts[i - 1][1], 0);
-      const b = new Vector3(pts[i][0], pts[i][1], 0);
-      const len = a.distanceTo(b);
-      const steps = Math.max(1, Math.ceil(len / 2));
-      for (let s = i === 1 ? 0 : 1; s <= steps; s++) {
-        dense.push(a.clone().lerp(b, s / steps));
-        dist.push(total + (len * s) / steps);
+  type Lane = {
+    dense: Vector3[];
+    dist: number[];
+    req: ShaderMaterial;
+    rep: ShaderMaterial;
+    reqHead: Sprite;
+    repHead: Sprite;
+  };
+  const lanes: Lane[] = [];
+  steps.push(() =>
+    LANES.forEach((pts) => {
+      const dense: Vector3[] = [];
+      const dist: number[] = [];
+      let total = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const a = new Vector3(pts[i - 1][0], pts[i - 1][1], 0);
+        const b = new Vector3(pts[i][0], pts[i][1], 0);
+        const len = a.distanceTo(b);
+        const steps = Math.max(1, Math.ceil(len / 2));
+        for (let s = i === 1 ? 0 : 1; s <= steps; s++) {
+          dense.push(a.clone().lerp(b, s / steps));
+          dist.push(total + (len * s) / steps);
+        }
+        total += len;
       }
-      total += len;
-    }
-    const geo = new BufferGeometry().setFromPoints(dense);
-    geo.setAttribute("d", new Float32BufferAttribute(dist.map((d) => d / total), 1));
-    const req = traceShader(C.brand, false);
-    const rep = traceShader(C.loop, true);
-    const lines = [new Line(geo, req), new Line(geo, rep)];
-    lines.forEach((l) => (l.renderOrder = ORDER.glow));
-    model.add(...lines);
-    const head = (color: string, scale: number) => {
-      const s = new Sprite(new SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0 }));
-      s.scale.setScalar(scale);
-      s.renderOrder = ORDER.glow;
-      model.add(s);
-      return s;
-    };
-    return { dense, dist: dist.map((d) => d / total), req, rep, reqHead: head(C.brand, 26), repHead: head(C.loop, 22) };
-  });
-  const at = (lane: (typeof lanes)[number], t: number, out: Vector3) => {
+      const geo = new BufferGeometry().setFromPoints(dense);
+      geo.setAttribute(
+        "d",
+        new Float32BufferAttribute(
+          dist.map((d) => d / total),
+          1,
+        ),
+      );
+      const req = traceShader(C.brand, false);
+      const rep = traceShader(C.loop, true);
+      const lines = [new Line(geo, req), new Line(geo, rep)];
+      lines.forEach((l) => (l.renderOrder = ORDER.glow));
+      model.add(...lines);
+      const head = (color: string, scale: number) => {
+        const s = new Sprite(
+          new SpriteMaterial({
+            map: glowTex,
+            color,
+            transparent: true,
+            depthWrite: false,
+            blending: AdditiveBlending,
+            opacity: 0,
+          }),
+        );
+        s.scale.setScalar(scale);
+        s.renderOrder = ORDER.glow;
+        model.add(s);
+        return s;
+      };
+      lanes.push({
+        dense,
+        dist: dist.map((d) => d / total),
+        req,
+        rep,
+        reqHead: head(C.brand, 26),
+        repHead: head(C.loop, 22),
+      });
+    }),
+  );
+  const at = (lane: Lane, t: number, out: Vector3) => {
     const { dist, dense } = lane;
     let i = 1;
     while (i < dist.length - 1 && dist[i] < t) i++;
@@ -394,7 +529,13 @@ export function mountHeroScene(
   const scanGeo = new PlaneGeometry(PLATE.x1 - PLATE.x0 + 16, PLATE.depth + 16);
   scanGeo.rotateX(-Math.PI / 2);
   scanGeo.translate((PLATE.x0 + PLATE.x1) / 2, 0, 0);
-  const scanFace = new MeshBasicMaterial({ color: C.blueprint, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending });
+  const scanFace = new MeshBasicMaterial({
+    color: C.blueprint,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  });
   const scan = new Mesh(scanGeo, scanFace);
   scan.renderOrder = ORDER.glow;
   const scanEdges = edgesOf(scanGeo, C.loop, 0.999);
@@ -415,7 +556,10 @@ export function mountHeroScene(
     camera.updateProjectionMatrix();
   };
   let distance = 900;
-  const ro = new ResizeObserver(resize);
+  const ro = new ResizeObserver(() => {
+    resize();
+    if (still && started && visible && !raf) raf = requestAnimationFrame(frame); // still: redraw at the new size
+  });
   ro.observe(host);
   resize();
 
@@ -425,7 +569,7 @@ export function mountHeroScene(
     pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   };
-  window.addEventListener("pointermove", onPointer, { passive: true });
+  if (!still) window.addEventListener("pointermove", onPointer, { passive: true });
 
   // Loop, paused while off-screen.
   let t0 = performance.now();
@@ -445,20 +589,25 @@ export function mountHeroScene(
     raf = 0;
     const dt = Math.min(64, now - last);
     last = now;
-    const t = now - t0;
+    const t = still ? INTRO * 3 : now - t0; // still: fully assembled
 
     // Intro: levels drop into place top-first, then rails and wires fade in.
     for (const { group, level } of levels) {
+      group.visible = t - (4 - level) * 90 >= 0;
       const k = easeOutQuint(clamp01((t - (4 - level) * 90) / INTRO));
       group.position.y = level * L + (1 - k) * (level - 1.2) * 46;
     }
     const lateK = clamp01((t - INTRO * 0.7) / 700);
-    for (const { mat, to } of late) mat.opacity = to * lateK;
+    for (const { obj, mat, to } of late) {
+      mat.opacity = to * lateK;
+      obj.visible = lateK > 0;
+    }
 
     // Camera: slow sway plus a little pointer parallax.
     pointer.sx += (pointer.x - pointer.sx) * 0.05;
     pointer.sy += (pointer.y - pointer.sy) * 0.05;
-    const yaw = ((-20 + 6 * Math.sin((t / 12000) * Math.PI * 2) - pointer.sx * 6) * Math.PI) / 180;
+    const sway = still ? 0 : 6 * Math.sin((t / 12000) * Math.PI * 2);
+    const yaw = ((-20 + sway - pointer.sx * 6) * Math.PI) / 180;
     const pitch = ((27 + pointer.sy * 3) * Math.PI) / 180;
     camera.position.set(
       Math.sin(yaw) * Math.cos(pitch) * distance,
@@ -469,7 +618,7 @@ export function mountHeroScene(
 
     // Requests and replies.
     const heads: { pos: Vector3; color: string }[] = [];
-    const loopT = t - INTRO - 200;
+    const loopT = still ? -1 : t - INTRO - 200; // still: no requests or scan
     lanes.forEach((lane, i) => {
       const local = loopT < 0 ? -1 : (loopT - i * 1500 + PERIOD) % PERIOD;
       const reqK = local >= 0 && local < 1500 ? easeInOut(local / 1500) : -1;
@@ -528,7 +677,7 @@ export function mountHeroScene(
       readySent = true;
       onReady();
     }
-    if (visible) raf = requestAnimationFrame(frame);
+    if (visible && !still) raf = requestAnimationFrame(frame);
   };
 
   const io = new IntersectionObserver(([entry]) => {
@@ -549,18 +698,25 @@ export function mountHeroScene(
   };
   canvas.addEventListener("webglcontextlost", onLostCtx);
 
-  // Compile every shader before the first frame, off the main thread where the browser supports
-  // KHR_parallel_shader_compile, so the first render isn't one long blocking task.
+  // Start-up, spread over several short tasks (Lighthouse "Total Blocking Time"):
+  // 1. build the scene step by step, yielding between steps;
+  // 2. compile every shader, off the main thread where KHR_parallel_shader_compile is supported;
+  // 3. start with each level hidden until the intro reaches it, so geometry uploads to the GPU
+  //    over the intro's first frames instead of all in the first one.
   let disposed = false;
-  renderer
-    .compileAsync(scene, camera)
-    .catch(() => undefined)
-    .then(() => {
+  const yieldTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+  void (async () => {
+    for (const step of steps) {
+      step();
+      await yieldTask();
       if (disposed) return;
-      started = true;
-      t0 = last = performance.now();
-      if (visible) raf = requestAnimationFrame(frame);
-    });
+    }
+    await renderer.compileAsync(scene, camera).catch(() => undefined);
+    if (disposed) return;
+    started = true;
+    t0 = last = performance.now();
+    if (visible) raf = requestAnimationFrame(frame);
+  })();
 
   return {
     dispose() {

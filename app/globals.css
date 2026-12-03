@@ -408,8 +408,12 @@
   }
 }
 
-/* Hero QX-01 (components/blueprint/hero-stage.tsx): the SVG drawing hands over to the 3D canvas once
-   it has rendered a frame. The sheet's frame, ruler and title block stay; paused SVG loops cost nothing. */
+/* Hero QX-01 (components/blueprint/hero-stage.tsx): the drawing is the 3D canvas. The SVG sheet
+   keeps its frame, ruler and title block; its 2D drawing ([data-hero-plot]) is display:none, so it
+   neither paints nor animates, unless the 3D fails (stage "2d") or there's no JS (layout.tsx). */
+[data-hero-stage]:not([data-hero-stage="2d"]) [data-hero-plot] {
+  display: none;
+}
 [data-hero-canvas] {
   display: block;
   width: 100%;
@@ -420,12 +424,19 @@
 [data-hero-stage="3d"] [data-hero-canvas] {
   opacity: 1;
 }
-[data-hero-plot] {
-  transition: opacity 500ms var(--ease-quint);
+.hero-loading {
+  animation: hero-loading 1.6s ease-in-out infinite;
 }
-[data-hero-stage="3d"] [data-hero-plot] {
-  opacity: 0;
+@keyframes hero-loading {
+  50% {
+    opacity: 0.35;
+  }
 }
-[data-hero-stage="3d"] [data-hero-plot] * {
-  animation-play-state: paused !important;
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-canvas] {
+    transition: none;
+  }
+  .hero-loading {
+    animation: none;
+  }
 }

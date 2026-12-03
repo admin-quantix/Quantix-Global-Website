@@ -4,26 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import type { HeroScene } from "./hero-scene";
 
 /**
- * Wraps the QX-01 SVG sheet and upgrades its drawing to the three.js scene (hero-scene.ts).
+ * The QX-01 hero drawing is the three.js scene (hero-scene.ts) by default. The SVG sheet
+ * (hero-diagram.tsx) supplies the frame, ruler and title block, plus the accessible title and
+ * description. Its own 2D drawing (`[data-hero-plot]`) is hidden, and only shown as a fallback when
+ * the browser can't render the 3D:
  *
- * The SVG is what's server-rendered and painted first, so LCP, SEO, no-JS and screen readers are
- * unchanged (it keeps its title and description). three.js loads only once the page has loaded AND
- * the visitor has interacted (pointer, touch, scroll, wheel or key); then, in an idle slot, the scene
- * mounts over the sheet's drawing area (the sheet's frame, ruler and title block stay), the SVG
- * drawing (`[data-hero-plot]`) fades out and the canvas fades in.
+ * - no WebGL, or only software WebGL (SwiftShader, llvmpipe…: every frame would be a long
+ *   main-thread task, so the page would stutter),
+ * - the three.js chunk fails to load, or the renderer throws,
+ * - the WebGL context is lost,
+ * - no first frame within FALLBACK_MS.
  *
- * Waiting for interaction keeps three.js (~140 KB gzipped) and its render loop out of the load
- * window: started on a timer instead, it pushed Lighthouse's Total Blocking Time from ~150 ms to
- * ~700 ms on its throttled mobile CPU.
+ * Without JS the 2D drawing shows too (app/layout.tsx's <noscript> style). Reduced motion still gets
+ * the 3D, as a single still frame. three.js starts loading as soon as the page hydrates.
  *
- * Skipped for reduced motion, Save-Data, no WebGL, and software-only WebGL (no GPU: SwiftShader,
- * llvmpipe…), where every frame would be a long main-thread task. In all of those the animated SVG
- * simply stays. `?hero3d=force` skips the GPU check and the wait for interaction, for testing.
+ * Testing: `?hero3d=force` skips the GPU check (headless browsers), `?hero3d=2d` forces the fallback.
  */
 
-/** Set by the first interaction in this tab, so a later client-side visit to / starts at once. */
-let interacted = false;
-const INTERACTIONS = ["pointermove", "pointerdown", "touchstart", "scroll", "wheel", "keydown"] as const;
+const FALLBACK_MS = 10000;
+
+type Stage = "loading" | "3d" | "2d";
 
 /** True when WebGL runs on a real GPU. Checked before downloading three.js. */
 function hasGpuWebGL() {
@@ -39,72 +39,63 @@ function hasGpuWebGL() {
 
 export function HeroStage({ children }: { children: React.ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
-  const [live, setLive] = useState(false);
+  const [stage, setStage] = useState<Stage>("loading");
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const force = new URLSearchParams(location.search).get("hero3d") === "force";
-
+    const mode = new URLSearchParams(location.search).get("hero3d");
     let cancelled = false;
     let scene: HeroScene | undefined;
-    let idle = 0;
 
-    const run = async () => {
+    const fallBack = () => {
+      if (cancelled) return;
+      cancelled = true;
+      scene?.dispose();
+      scene = undefined;
+      setStage("2d");
+    };
+    const timer = window.setTimeout(fallBack, FALLBACK_MS);
+
+    void (async () => {
       try {
-        if (!force && !hasGpuWebGL()) return;
+        if (mode === "2d" || (mode !== "force" && !hasGpuWebGL())) return fallBack();
         const { mountHeroScene } = await import("./hero-scene");
         await document.fonts?.ready; // labels are drawn with Geist Mono
+        // Yield between evaluating three.js and building the scene, so they're two shorter tasks
+        // rather than one long one (Lighthouse "Total Blocking Time").
+        await new Promise((resolve) => setTimeout(resolve, 0));
         if (cancelled || !host.current) return;
         scene = mountHeroScene(host.current, {
-          onReady: () => !cancelled && setLive(true),
-          onLost: () => setLive(false),
-          force,
+          force: mode === "force",
+          still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          onReady: () => {
+            window.clearTimeout(timer);
+            if (!cancelled) setStage("3d");
+          },
+          onLost: fallBack,
         });
       } catch {
-        // No WebGL or the chunk failed to load: the SVG sheet stays.
+        fallBack(); // no WebGL context, renderer error, or the chunk failed to load
       }
-    };
-
-    // Start once both have happened: the load event, and an interaction (or ?hero3d=force).
-    let loaded = document.readyState === "complete";
-    let started = false;
-    const maybeStart = () => {
-      if (started || cancelled || !loaded || !(interacted || force)) return;
-      started = true;
-      idle =
-        typeof window.requestIdleCallback === "function"
-          ? window.requestIdleCallback(() => void run(), { timeout: 1500 })
-          : window.setTimeout(() => void run(), 200);
-    };
-    const onLoad = () => {
-      loaded = true;
-      maybeStart();
-    };
-    const onInteract = () => {
-      interacted = true;
-      INTERACTIONS.forEach((type) => window.removeEventListener(type, onInteract));
-      maybeStart();
-    };
-    if (!loaded) window.addEventListener("load", onLoad, { once: true });
-    if (!interacted) INTERACTIONS.forEach((type) => window.addEventListener(type, onInteract, { passive: true }));
-    maybeStart();
+    })();
 
     return () => {
       cancelled = true;
-      window.removeEventListener("load", onLoad);
-      INTERACTIONS.forEach((type) => window.removeEventListener(type, onInteract));
-      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
+      window.clearTimeout(timer);
       scene?.dispose();
     };
   }, []);
 
   return (
-    <div data-hero-stage={live ? "3d" : "2d"} className="relative">
+    <div data-hero-stage={stage} className="relative">
       {children}
       {/* The sheet's drawing area: y 44…476 of the 560-unit viewBox. */}
-      <div ref={host} aria-hidden className="pointer-events-none absolute inset-x-0 top-[7.857%] h-[77.143%]" />
+      <div ref={host} aria-hidden className="pointer-events-none absolute inset-x-0 top-[7.857%] h-[77.143%]">
+        {stage === "loading" && (
+          <p className="text-label absolute inset-0 flex items-center justify-center text-fg-subtle">
+            <span className="hero-loading">Rendering model…</span>
+          </p>
+        )}
+      </div>
     </div>
   );
 }
