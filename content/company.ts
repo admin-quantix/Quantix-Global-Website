@@ -13,9 +13,9 @@ export const company = {
   description:
     "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from Ho Chi Minh City.",
   email: "admin@quantix.global",
-  phone: "+84 07969 79266",
+  phone: "+84 03777 40419",
   // Dialled in international form, so the leading 0 of the local number is dropped
-  phoneHref: "tel:+84796979266",
+  phoneHref: "tel:+84377740419",
   address: {
     street: "87A Ham Nghi",
     locality: "Saigon Ward",
