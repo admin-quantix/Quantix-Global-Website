@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { company, fullAddress } from "@/content/company";
+import { company } from "@/content/company";
 import { services } from "@/content/services";
 
 import { Logo } from "./logo";
@@ -74,9 +74,16 @@ export function Footer() {
           <p>
             © <CopyrightYear /> {company.name}. All rights reserved.
           </p>
-          <p aria-label={`Office location: ${fullAddress}`}>
-            HCMC · {company.coordinates}
-          </p>
+          <a
+            href={company.youtubeUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 self-start hover:text-fg sm:self-auto"
+          >
+            <YoutubeIcon className="size-4" />
+            Youtube
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
       </div>
     </footer>
@@ -86,4 +93,13 @@ export function Footer() {
 /** Baked in at build time (the site is a static export); the next deploy picks up a new year. */
 function CopyrightYear() {
   return <>{new Date().getFullYear()}</>;
+}
+
+/** YouTube's play-button mark (Simple Icons, CC0). Lucide 1.x no longer ships brand icons. */
+function YoutubeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+    </svg>
+  );
 }
