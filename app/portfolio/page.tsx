@@ -21,7 +21,7 @@ export default function PortfolioPage() {
         lead={description}
         actions={
           <>
-            <PrimaryCta href="/contact">Start your project</PrimaryCta>
+            <PrimaryCta href="/contact">Start a project</PrimaryCta>
             <SecondaryCta href="/contact">Request case studies</SecondaryCta>
           </>
         }
@@ -39,7 +39,7 @@ export default function PortfolioPage() {
         <StatsStrip className="rounded-xl" />
       </Section>
 
-      <CtaBand index="03" title="Ready to start your success story?" />
+      <CtaBand index="03" title="Ready to start your project?" />
     </>
   );
 }

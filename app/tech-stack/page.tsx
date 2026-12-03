@@ -5,7 +5,7 @@ import { alsoUsed, techGroups } from "@/content/tech";
 import { pageMetadata } from "@/lib/seo";
 
 const description =
-  "The technologies behind our work: frontend, backend, cloud and DevOps, and data, plus the tools named in our service offerings and case studies.";
+  "Frontend, backend, cloud, DevOps and data: the tools behind our services and case studies.";
 
 export const metadata = pageMetadata({ title: "Tech Stack", description, path: "/tech-stack" });
 

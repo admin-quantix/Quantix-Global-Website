@@ -80,7 +80,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/portfolio/[slu
         </Link>
       </nav>
 
-      <CtaBand title="Ready to start your success story?" />
+      <CtaBand title="Ready to start your project?" />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
     </>
   );

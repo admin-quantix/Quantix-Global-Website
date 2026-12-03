@@ -66,26 +66,38 @@ function ServicesMenu({ active }: { active: boolean }) {
         if (!wrapRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        className={itemClass}
-        data-active={active}
-        aria-expanded={open}
-        aria-controls="services-menu"
-        onClick={() => {
-          window.clearTimeout(timer.current);
-          setOpen((v) => !v);
-        }}
-      >
-        Services
-        <ChevronDown
-          aria-hidden
-          strokeWidth={1.5}
-          className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")}
-        />
-        {active && <ActiveBar />}
-      </button>
+      {/* "Services" goes to /services/ like every other nav item; the chevron opens the menu
+          (it also opens on mouse hover). */}
+      <div className="flex items-center">
+        <Link
+          href="/services"
+          className={cn(itemClass, "pr-1")}
+          data-active={active}
+          aria-current={active ? "page" : undefined}
+          onClick={() => setOpen(false)}
+        >
+          Services
+          {active && <ActiveBar />}
+        </Link>
+        <button
+          ref={buttonRef}
+          type="button"
+          className="inline-flex h-9 w-6 items-center justify-center rounded-md text-fg-muted transition-colors hover:text-fg"
+          aria-label="Show services"
+          aria-expanded={open}
+          aria-controls="services-menu"
+          onClick={() => {
+            window.clearTimeout(timer.current);
+            setOpen((v) => !v);
+          }}
+        >
+          <ChevronDown
+            aria-hidden
+            strokeWidth={1.5}
+            className={cn("size-3.5 transition-transform duration-200", open && "rotate-180")}
+          />
+        </button>
+      </div>
 
       <AnimatePresence>
         {open && (

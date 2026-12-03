@@ -11,7 +11,7 @@ export const company = {
   tagline: "Driving Innovation",
   summary: "Custom software, IT consulting and cloud services.",
   description:
-    "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from Ho Chi Minh City.",
+    "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from our base in Ho Chi Minh City.",
   email: "admin@quantix.global",
   phone: "+84 03777 40419",
   // Dialled in international form, so the leading 0 of the local number is dropped
@@ -34,7 +34,7 @@ export const company = {
   ],
   responsePromise: "We respond within 24 hours on business days.",
   whyUs: [
-    "24/7 support available",
+    "24/7 monitoring for managed cloud",
     "Free initial consultation",
     "Expert team of developers",
     "Proven track record",
@@ -45,12 +45,13 @@ export const fullAddress = `${company.address.street}, ${company.address.localit
 
 /**
  * Headline stats. DESIGN.md D3: the live site shows two different sets; the approved default is the
- * Portfolio-page set below. (Home page set was 500+ / 99% / 24/7 / 10+.)
+ * Portfolio-page set below. (Home page set was 500+ / 99% / 24/7 / 10+.) The 24/7 is the managed
+ * cloud monitoring: people answer on business days (`hours`, `responsePromise`).
  */
 export const stats = [
   { value: 50, suffix: "+", label: "Projects completed" },
   { value: 98, suffix: "%", label: "Client satisfaction" },
-  { display: "24/7", label: "Support available" },
+  { display: "24/7", label: "Managed cloud monitoring" },
   { value: 5, suffix: "+", label: "Years of experience" },
 ] as const satisfies ReadonlyArray<
   { value: number; suffix: string; label: string } | { display: string; label: string }
@@ -59,16 +60,17 @@ export const stats = [
 export const about = {
   eyebrow: "Software & Digital Solutions",
   headline: "We believe in good ideas, flexibility and precision.",
+  lead: "A software and IT consulting team in Ho Chi Minh City. We design, build and run systems for clients in Vietnam and abroad, and stay with them after launch.",
   vision:
-    "To be the leading technology partner that transforms businesses through innovative digital solutions, empowering organizations to thrive in the digital age with software development and strategic consulting.",
+    "To be the technology partner that transforms businesses through innovative digital solutions, empowering organizations to thrive in the digital age with software development and strategic consulting.",
   mission:
-    "We deliver exceptional custom software solutions and expert IT consulting services that drive business growth, enhance operational efficiency, and create lasting value for our clients worldwide.",
+    "We build custom software and give practical IT advice that helps our clients grow, run more efficiently and get lasting value from technology.",
   closing:
     "We're on a mission to enhance the growth of your business with high-quality digital solutions and development.",
   values: [
-    { title: "Innovation", body: "Embracing new technologies to deliver breakthrough solutions." },
+    { title: "Innovation", body: "Adopting new technologies where they solve a real problem." },
     { title: "Partnership", body: "Building lasting relationships through trust and collaboration." },
-    { title: "Excellence", body: "Delivering superior quality in every project we undertake." },
+    { title: "Excellence", body: "Holding every project to the same high standard." },
     { title: "Results", body: "Focusing on measurable outcomes that drive business success." },
   ],
 } as const;
@@ -94,7 +96,7 @@ export const nav = [
   { href: "/services", label: "Services" },
   { href: "/tech-stack", label: "Tech Stack" },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/innovation", label: "Innovation" },
+  { href: "/innovation", label: "Innovation Lab" },
   { href: "/about", label: "About" },
   { href: "/careers", label: "Careers" },
 ] as const;

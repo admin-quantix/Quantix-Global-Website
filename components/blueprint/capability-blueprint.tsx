@@ -95,7 +95,7 @@ export function CapabilityBlueprint() {
             );
           })}
           <p aria-hidden className="text-meta mt-auto hidden px-8 py-6 text-fg-subtle lg:block">
-            Use ↑ ↓ to switch services
+            Select a service to explore it.
           </p>
         </div>
       </LayoutGroup>

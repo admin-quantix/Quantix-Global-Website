@@ -117,7 +117,6 @@ export function ProcessTimeline({ initial = "company" }: { initial?: ProcessKey 
                 </span>
                 <div className="md:pr-6">
                   <h3 className={cn("text-h4 transition-colors duration-300", on ? "text-fg" : "text-fg-muted")}>
-                    <span className="sr-only">Step {i + 1}: </span>
                     {step.title}
                   </h3>
                   <p className="mt-2 text-body-sm text-fg-muted">{step.body}</p>

@@ -69,7 +69,7 @@ export default function InnovationPage() {
       <CtaBand
         index="03"
         title="Join our innovation journey."
-        body="Partner with us to explore emerging technologies and turn visionary ideas into working systems."
+        body="Partner with us to explore emerging technologies and turn new ideas into working systems."
         label="Request research papers"
       />
     </>

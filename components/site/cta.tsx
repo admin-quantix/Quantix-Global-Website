@@ -66,7 +66,7 @@ export function CtaBand({
           </div>
           <ul className="text-meta flex flex-wrap gap-x-5 gap-y-1 text-fg-subtle lg:justify-end">
             <li>Free initial consultation</li>
-            <li>24/7 support available</li>
+            <li>24/7 monitoring for managed cloud</li>
           </ul>
         </div>
       </div>

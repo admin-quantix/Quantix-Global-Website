@@ -25,7 +25,7 @@ export default function ServicesPage() {
         lead="Custom software development, IT consulting and cloud services, from first assessment to production support."
         actions={
           <>
-            <PrimaryCta href="/contact">Get a consultation</PrimaryCta>
+            <PrimaryCta href="/contact">Start a project</PrimaryCta>
             <SecondaryCta href="/portfolio">See the work</SecondaryCta>
           </>
         }

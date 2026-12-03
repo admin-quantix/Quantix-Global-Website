@@ -10,7 +10,7 @@ export const innovationProjects = [
     title: "AI-Powered Code Generation",
     body: "Autonomous coding assistants that can generate, test and deploy production-ready applications.",
     impactLabel: "Target impact",
-    impact: "10x faster development",
+    impact: "Up to 10x faster development",
   },
   {
     code: "LAB-02",
@@ -26,5 +26,5 @@ export const innovationProjects = [
 export const innovationFocus = [
   { title: "Generative AI", body: "AI models creating human-like content." },
   { title: "Web3 technologies", body: "Decentralized internet infrastructure." },
-  { title: "Quantum computing", body: "Qubit-based processors for problems classical computers can't solve." },
+  { title: "Quantum computing", body: "Qubit-based processors for problems that are impractical for classical computers today." },
 ] as const;

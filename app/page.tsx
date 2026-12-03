@@ -98,7 +98,7 @@ export default function HomePage() {
           ))}
         </div>
         <Link href="/portfolio" className="group mt-8 inline-flex items-center gap-2 text-sm font-medium">
-          <span className="link-underline">All three case studies</span>
+          <span className="link-underline">View all case studies</span>
           <ArrowRight aria-hidden strokeWidth={1.5} className="size-4 text-brand-hi transition-transform group-hover:translate-x-0.5" />
         </Link>
       </Section>

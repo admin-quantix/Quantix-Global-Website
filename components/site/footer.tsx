@@ -8,7 +8,7 @@ const companyLinks = [
   { href: "/about", label: "About" },
   { href: "/portfolio", label: "Portfolio" },
   { href: "/tech-stack", label: "Tech Stack" },
-  { href: "/innovation", label: "Innovation" },
+  { href: "/innovation", label: "Innovation Lab" },
   { href: "/careers", label: "Careers" },
   { href: "/contact", label: "Contact" },
 ];
@@ -54,7 +54,7 @@ export function Footer() {
           <h2 className="text-label text-fg-subtle">Office</h2>
           <address className="mt-4 grid gap-2.5 text-body-sm text-fg-muted not-italic">
             <a href={company.mapsUrl} target="_blank" rel="noreferrer" className="hover:text-fg">
-              {company.address.street}
+              {company.address.street},
               <br />
               {company.address.locality}, {company.address.city}, {company.address.country}
               <span className="sr-only"> (opens Google Maps)</span>

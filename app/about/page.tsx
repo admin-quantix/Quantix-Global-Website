@@ -6,7 +6,7 @@ import { FeatureGrid } from "@/components/site/feature-grid";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
 import { StatsStrip } from "@/components/site/stats-strip";
-import { about, company } from "@/content/company";
+import { about } from "@/content/company";
 import { services } from "@/content/services";
 import { pageMetadata } from "@/lib/seo";
 
@@ -25,10 +25,10 @@ export default function AboutPage() {
         index="A"
         crumbs={[{ label: "About" }, { label: about.eyebrow }]}
         title={about.headline}
-        lead={company.description}
+        lead={about.lead}
         actions={
           <>
-            <PrimaryCta href="/contact">Get started</PrimaryCta>
+            <PrimaryCta href="/contact">Start a project</PrimaryCta>
             <SecondaryCta href="/services">View services</SecondaryCta>
           </>
         }
@@ -63,7 +63,7 @@ export default function AboutPage() {
         />
       </Section>
 
-      <Section id="capabilities" index="05" label="What we do" title="Three services.">
+      <Section id="capabilities" index="05" label="What we do" title="Our services.">
         <ul className="cells overflow-hidden rounded-xl">
           {services.map((s) => (
             <li key={s.slug}>
@@ -85,7 +85,7 @@ export default function AboutPage() {
         </ul>
       </Section>
 
-      <CtaBand index="06" title="Ready to start your journey?" body={about.closing} label="Get started today" />
+      <CtaBand index="06" title="Ready to start your journey?" body={about.closing} />
     </>
   );
 }

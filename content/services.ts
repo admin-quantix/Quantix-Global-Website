@@ -60,7 +60,7 @@ export const services: Service[] = [
     title: "Custom Software Development",
     shortTitle: "Custom Software",
     headline: "Web, mobile, desktop, and the systems that connect them.",
-    summary: "Software built around your business requirements and objectives.",
+    summary: "Software built around your business goals and requirements.",
     lead: "Web applications, mobile apps, desktop software, databases and integrations, designed for your requirements and delivered with automated pipelines.",
     process: "software",
     offeringsLabel: "Offerings",
@@ -160,7 +160,7 @@ export const services: Service[] = [
         icon: ScanSearch,
       },
     ],
-    facet: { label: "Industries", items: ["F&B System", "Finance", "E-commerce"] },
+    facet: { label: "Industries", items: ["F&B", "Finance", "E-commerce"] },
     cta: {
       title: "Plan your IT strategy with us.",
       body: "Let's discuss your technology challenges and build a roadmap.",
@@ -251,7 +251,7 @@ export const practices: (Feature & { bullets: string[] })[] = [
 /** IT Consulting "Industry Expertise". */
 export const industries: Feature[] = [
   {
-    title: "F&B System",
+    title: "F&B",
     body: "Point-of-sale and online ordering platforms, kitchen display systems, inventory and supply chain management, and F&B analytics.",
     icon: UtensilsCrossed,
   },
@@ -284,7 +284,7 @@ export const cloudPlatforms = [
     code: "AWS",
     title: "Amazon Web Services",
     body: "AWS solutions including EC2, S3, RDS, Lambda and more.",
-    bullets: ["AWS Certified Solutions Architects", "Well-Architected Framework", "Cost optimization strategies"],
+    bullets: ["AWS Certified Solutions Architect", "Well-Architected Framework", "Cost optimization strategies"],
   },
   {
     code: "AZ",

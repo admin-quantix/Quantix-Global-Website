@@ -52,7 +52,7 @@ export default function ContactPage() {
             </dt>
             <dd className="col-start-2 text-fg">
               <address className="not-italic">
-                {company.address.street}
+                {company.address.street},
                 <br />
                 {company.address.locality}, {company.address.city}, {company.address.country}
               </address>

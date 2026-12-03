@@ -29,7 +29,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "e-commerce-revolution",
     category: "Full-Stack Development",
-    title: "E-Commerce Revolution",
+    title: "E-commerce Modernization",
     summary:
       "Took a traditional retail business online with a modern e-commerce platform, AI-powered recommendations and real-time analytics.",
     stack: [
@@ -48,7 +48,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "fintech-security-platform",
     category: "Blockchain & Security",
-    title: "FinTech Security Platform",
+    title: "Fintech Security Platform",
     summary:
       "A secure, scalable financial platform with advanced encryption, fraud detection and blockchain integration.",
     stack: [
@@ -69,7 +69,7 @@ export const caseStudies: CaseStudy[] = [
     category: "Data Science & AI",
     title: "F&B Analytics Suite",
     summary:
-      "An AI-powered analytics platform that helps restaurant and F&B chains optimize operations and improve the customer experience.",
+      "An AI-powered analytics platform that helps F&B chains optimize operations and improve the customer experience.",
     stack: [
       { name: "Python", layer: "service" },
       { name: "TensorFlow", layer: "service" },

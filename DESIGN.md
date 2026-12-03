@@ -82,14 +82,14 @@ Primary nav: `Services ▾ · Tech Stack · Portfolio · Innovation · About · 
 | 03 | Practices: AI & ML · Cloud Architecture · Cybersecurity, 4 bullets each | Home "Technology Excellence" |
 | 04 | **Process Timeline** (Company · Software · Consulting · Cloud) | About / Custom Software / IT Consulting / Cloud processes |
 | 05 | Selected work: 3 case studies → drawer | Portfolio |
-| 06 | Industries: F&B System · Finance · E-commerce | IT Consulting "Industry Expertise" |
+| 06 | Industries: F&B · Finance · E-commerce | IT Consulting "Industry Expertise" |
 | 07 | CTA band + contact facts | Home CTA + footer |
 
 **`/services` (new overview):** the Capability Blueprint in full-page mode, the four processes, multi-cloud (AWS / Azure / GCP), and a CTA.
 
 **`/services/custom-software`:** 6 offerings (Web, Mobile, Desktop, Database, DevOps & Automation, Integration, 4 bullets each) · process Analysis → Design → Development → Testing · stack (Frontend: React/Next.js, Vue.js/Nuxt.js, TypeScript, Tailwind CSS · Backend: Node.js/Express, Python/Django, Java/Spring, C#/.NET · Database: PostgreSQL, MongoDB, Redis, MySQL · DevOps: Docker/Kubernetes, AWS/Azure/GCP, CI/CD pipelines, monitoring tools).
 
-**`/services/it-consulting`:** 6 areas (Digital Strategy, IT Infrastructure, Cybersecurity, Cloud Migration, Data Analytics, Technology Assessment, 4 bullets each) · process Assessment → Strategy → Implementation → Optimization · Why us (Strategic Focus, Rapid Implementation, Innovation Leadership) · principles (Partnership Approach, Data-Driven Decisions, Future-Ready Solutions) · industries (F&B System, Finance, E-commerce, with their descriptions; Healthcare replaced by F&B System 2026-12 at the owner's request).
+**`/services/it-consulting`:** 6 areas (Digital Strategy, IT Infrastructure, Cybersecurity, Cloud Migration, Data Analytics, Technology Assessment, 4 bullets each) · process Assessment → Strategy → Implementation → Optimization · Why us (Strategic Focus, Rapid Implementation, Innovation Leadership) · principles (Partnership Approach, Data-Driven Decisions, Future-Ready Solutions) · industries (F&B, Finance, E-commerce, with their descriptions; Healthcare replaced by F&B 2026-12 at the owner's request).
 
 **`/services/cloud-services`:** 6 solutions (Cloud Migration, Cloud Infrastructure, Cloud Security, DevOps & Automation, Cloud Analytics, Managed Services, 4 bullets each) · platforms (AWS: EC2, S3, RDS, Lambda; AWS Certified Solutions Architects, Well-Architected Framework, cost optimization · Azure: certified professionals, hybrid cloud, enterprise integration · GCP: certified engineers, AI/ML integration, BigQuery analytics) · migration process Assessment → Planning → Migration → Optimization · benefits and figures kept as the live site states them: "up to 40%" cost reduction, 40% average first-year cost reduction, 99.9% uptime guarantee, 3x faster deployment.
 
@@ -98,8 +98,8 @@ Primary nav: `Services ▾ · Tech Stack · Portfolio · Innovation · About · 
 **`/portfolio`:** 6 case studies, verbatim:
 | Slug | Category | Title | Stack | Results |
 |---|---|---|---|---|
-| `e-commerce-revolution` | Full-Stack Development | E-Commerce Revolution | Next.js, Python, TensorFlow, AWS, PostgreSQL | 300% increase in online sales · 50% reduction in cart abandonment · Real-time inventory management |
-| `fintech-security-platform` | Blockchain & Security | FinTech Security Platform | React, Node.js, Blockchain, Machine Learning, Redis | 99.9% uptime · Zero security breaches · 40% faster transaction processing |
+| `e-commerce-revolution` | Full-Stack Development | E-commerce Modernization | Next.js, Python, TensorFlow, AWS, PostgreSQL | 300% increase in online sales · 50% reduction in cart abandonment · Real-time inventory management |
+| `fintech-security-platform` | Blockchain & Security | Fintech Security Platform | React, Node.js, Blockchain, Machine Learning, Redis | 99.9% uptime · Zero security breaches · 40% faster transaction processing |
 | `fnb-analytics-suite` | Data Science & AI | F&B Analytics Suite (was Healthcare Analytics Suite; reworded 2026-12 at the owner's request, figures kept) | Python, TensorFlow, Docker, Kubernetes, MongoDB | 25% reduction in customer wait times · Demand-forecast accuracy 94% · 30% operational cost savings |
 | ~~`smart-city-iot-network`~~ *(removed 2026-12 at the owner's request)* | IoT & Cloud Infrastructure | Smart City IoT Network | Go, MQTT, InfluxDB, Grafana, Azure IoT | 20% reduction in traffic congestion · Real-time environmental monitoring · Energy consumption optimized by 35% |
 | ~~`edtech-learning-platform`~~ *(removed 2026-12 at the owner's request)* | Education Technology | EdTech Learning Platform | React, WebRTC, Python, TensorFlow, PostgreSQL | 2M+ active students · 85% course completion rate · Personalized learning paths |

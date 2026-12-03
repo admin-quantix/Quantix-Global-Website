@@ -23,7 +23,7 @@ export default function CareersPage() {
         actions={
           <>
             <PrimaryCta href="/contact">Send your resume</PrimaryCta>
-            <SecondaryCta href="/contact">Refer someone</SecondaryCta>
+            <SecondaryCta href="/contact">Contact us about a referral</SecondaryCta>
           </>
         }
       />
@@ -56,7 +56,7 @@ export default function CareersPage() {
             Ask about our company culture
           </Link>
           <Link href="/contact" className="link-underline hover:text-fg">
-            Make an employee referral
+            Refer someone through our contact page
           </Link>
         </div>
       </div>

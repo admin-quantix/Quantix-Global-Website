@@ -18,7 +18,7 @@ export function CaseCard({ study, index, className }: { study: CaseStudy; index:
     >
       <div className="flex items-start justify-between gap-4">
         <p className="text-label text-fg-subtle">
-          <span className="text-brand-hi">{String(index + 1).padStart(2, "0")}</span>{" // "}{study.category}
+          <span className="text-brand-hi">{`CS-${String(index + 1).padStart(2, "0")}`}</span>{" // "}{study.category}
         </p>
         <ArrowUpRight
           aria-hidden
