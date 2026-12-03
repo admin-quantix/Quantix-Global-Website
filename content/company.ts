@@ -87,6 +87,7 @@ export const careers = {
     { title: "Competitive salary", body: "Above-market compensation with equity participation." },
     { title: "Health & wellness", body: "Comprehensive health insurance and wellness programs." },
     { title: "Learning budget", body: "Annual budget for courses, conferences and certifications." },
+    { title: "Remote Fridays", body: "Work from home every Friday." },
   ],
   openApplication:
     "Don't see a perfect match? We're always looking for exceptional talent. Send us your resume and let's explore how you can contribute to our mission.",

@@ -1,4 +1,4 @@
-import { Coins, GraduationCap, HeartPulse, Lightbulb, Scale, Users, BookOpen } from "lucide-react";
+import { BookOpen, Coins, GraduationCap, HeartPulse, HouseWifi, Lightbulb, Scale, Users } from "lucide-react";
 import Link from "next/link";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
@@ -10,7 +10,7 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({ title: "Careers", description: careers.lead, path: "/careers" });
 
 const cultureIcons = [Lightbulb, BookOpen, Scale, Users];
-const benefitIcons = [Coins, HeartPulse, GraduationCap];
+const benefitIcons = [Coins, HeartPulse, GraduationCap, HouseWifi];
 
 export default function CareersPage() {
   return (
@@ -34,7 +34,7 @@ export default function CareersPage() {
 
       <Section id="benefits" index="02" label="Benefits" title="Why work with us." surface>
         <FeatureGrid
-          columns={3}
+          columns={4}
           items={careers.benefits.map((b, i) => ({
             title: b.title,
             body: b.body,
