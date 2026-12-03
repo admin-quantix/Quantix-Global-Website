@@ -43,6 +43,19 @@ One-time setup in the Amplify console:
    `aws amplify update-app --app-id <app-id> --platform WEB` and redeploy.
 2. **404 page:** in *Hosting → Rewrites and redirects*, add source `/<*>`, target `/404.html`, type
    *404 (Rewrite)*, so unknown URLs get the site's own "Page not found" page.
+3. **Check compression and caching** after a deploy. Responses should come back compressed, and a repeat request
+   should be a CDN hit:
+
+   ```sh
+   curl -sI -H "Accept-Encoding: gzip, br" https://www.quantix.global/ | grep -iE "content-encoding|x-cache"
+   ```
+
+   Expect `content-encoding: gzip` (or `br`) and, on the second run, `x-cache: Hit from cloudfront`. No
+   `content-encoding` and a `Miss` every time usually means the app is still on the SSR platform (step 1) or
+   caching is off (*Hosting → Custom headers and cache*: cache key settings should be Amplify-managed). Without
+   compression the 64 KB stylesheet and 220 KB home page go out at full size. Lighthouse then flags
+   "Render-blocking requests", and FCP/LCP roughly double (measured locally on the same build: 2.1 s
+   uncompressed vs 1.0 s gzipped).
 
 Things a static export can't do: server actions, middleware, request-time rendering, and the Next.js image optimizer.
 Content changes go live with the next build, and the footer year updates when the site is rebuilt.
