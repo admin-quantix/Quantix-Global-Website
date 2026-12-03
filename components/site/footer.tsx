@@ -74,16 +74,19 @@ export function Footer() {
           <p>
             © <CopyrightYear /> {company.name}. All rights reserved.
           </p>
-          <a
-            href={company.youtubeUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 self-start hover:text-fg sm:self-auto"
-          >
-            <YoutubeIcon className="size-4" />
-            Youtube
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+            <p>Made with Claude Code, Powered By AWS Amplify</p>
+            <a
+              href={company.youtubeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 self-start hover:text-fg sm:self-auto"
+            >
+              <YoutubeIcon className="size-4" />
+              Youtube
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>
