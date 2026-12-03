@@ -55,72 +55,75 @@ export function HeroDiagram({ className }: { className?: string }) {
       <Label x={24} y={34} tone="muted">QX-01 · SYSTEM OVERVIEW</Label>
       <Label x={W - 24} y={34} anchor="end">SCALE 1:1</Label>
 
-      {/* 01 Clients */}
-      <Label x={24} y={ROW.clients - 8} delay={0}>01 CLIENTS</Label>
-      <Node {...BOX.web} label="WEB" sub="React · Next.js" delay={0} />
-      <Node {...BOX.mobile} label="MOBILE" sub="React Native" delay={80} />
-      <Node {...BOX.desktop} label="DESKTOP" sub="Electron" delay={160} />
+      {/* The drawing. hero-stage.tsx swaps this (and the loop) for the 3D scene once it loads. */}
+      <g data-hero-plot>
+        {/* 01 Clients */}
+        <Label x={24} y={ROW.clients - 8} delay={0}>01 CLIENTS</Label>
+        <Node {...BOX.web} label="WEB" sub="React · Next.js" delay={0} />
+        <Node {...BOX.mobile} label="MOBILE" sub="React Native" delay={80} />
+        <Node {...BOX.desktop} label="DESKTOP" sub="Electron" delay={160} />
 
-      {/* 02 Integration */}
-      <Label x={24} y={ROW.api - 8} delay={200}>02 INTEGRATION</Label>
-      <Node {...BOX.api} label="API · SYSTEM INTEGRATION" align="middle" delay={240} />
+        {/* 02 Integration */}
+        <Label x={24} y={ROW.api - 8} delay={200}>02 INTEGRATION</Label>
+        <Node {...BOX.api} label="API · SYSTEM INTEGRATION" align="middle" delay={240} />
 
-      {/* 03 Services */}
-      <Label x={24} y={ROW.services - 8} delay={360}>03 SERVICES</Label>
-      {["NODE.JS", "PYTHON", "GO", "JAVA"].map((name, i) => (
-        <Node key={name} x={24 + i * 108} y={ROW.services} w={92} h={52} label={name} delay={400 + i * 60} />
-      ))}
+        {/* 03 Services */}
+        <Label x={24} y={ROW.services - 8} delay={360}>03 SERVICES</Label>
+        {["NODE.JS", "PYTHON", "GO", "JAVA"].map((name, i) => (
+          <Node key={name} x={24 + i * 108} y={ROW.services} w={92} h={52} label={name} delay={400 + i * 60} />
+        ))}
 
-      {/* 04 Data */}
-      <Label x={24} y={ROW.data - 8} delay={560}>04 DATA</Label>
-      {["POSTGRESQL", "MONGODB", "REDIS"].map((name, i) => (
-        <Node key={name} x={24 + i * 144} y={ROW.data} w={128} h={52} label={name} delay={600 + i * 60} />
-      ))}
+        {/* 04 Data */}
+        <Label x={24} y={ROW.data - 8} delay={560}>04 DATA</Label>
+        {["POSTGRESQL", "MONGODB", "REDIS"].map((name, i) => (
+          <Node key={name} x={24 + i * 144} y={ROW.data} w={128} h={52} label={name} delay={600 + i * 60} />
+        ))}
 
-      {/* 05 Cloud */}
-      <Label x={24} y={ROW.cloud - 8} delay={720}>05 CLOUD</Label>
-      <Node x={24} y={ROW.cloud} w={416} h={48} delay={760} />
-      <g className="bp-fade" style={{ animationDelay: "820ms" }} stroke="var(--q-blueprint)" strokeOpacity={0.6}>
-        <line x1={163} y1={ROW.cloud + 8} x2={163} y2={ROW.cloud + 40} />
-        <line x1={301} y1={ROW.cloud + 8} x2={301} y2={ROW.cloud + 40} />
+        {/* 05 Cloud */}
+        <Label x={24} y={ROW.cloud - 8} delay={720}>05 CLOUD</Label>
+        <Node x={24} y={ROW.cloud} w={416} h={48} delay={760} />
+        <g className="bp-fade" style={{ animationDelay: "820ms" }} stroke="var(--q-blueprint)" strokeOpacity={0.6}>
+          <line x1={163} y1={ROW.cloud + 8} x2={163} y2={ROW.cloud + 40} />
+          <line x1={301} y1={ROW.cloud + 8} x2={301} y2={ROW.cloud + 40} />
+        </g>
+        <Label x={93} y={ROW.cloud + 28} anchor="middle" tone="muted" size={11} delay={840}>AWS</Label>
+        <Label x={232} y={ROW.cloud + 28} anchor="middle" tone="muted" size={11} delay={860}>AZURE</Label>
+        <Label x={370} y={ROW.cloud + 28} anchor="middle" tone="muted" size={11} delay={880}>GCP</Label>
+
+        {/* Rails spanning every layer */}
+        {[
+          { x: 464, label: "DEVOPS · CI/CD · INFRASTRUCTURE AS CODE" },
+          { x: 520, label: "SECURITY · ZERO TRUST · ENCRYPTION" },
+        ].map((rail, i) => (
+          <g key={rail.x}>
+            <Node x={rail.x} y={ROW.clients} w={40} h={ROW.cloud + 48 - ROW.clients} delay={300 + i * 120} />
+            <Label x={rail.x + 24} y={ROW.cloud + 36} rotate={-90} tone="muted" delay={500 + i * 120}>
+              {rail.label}
+            </Label>
+          </g>
+        ))}
+        {RAIL_TAPS.map((y) => (
+          <g key={y}>
+            <Wire d={`M440 ${y} H464`} dashed delay={900} />
+            <Wire d={`M504 ${y} H520`} dashed delay={940} />
+          </g>
+        ))}
+
+        {/* Wires between layers */}
+        {[88, 232, 376].map((x) => (
+          <Wire key={`c${x}`} d={`M${x} 116 V156`} delay={700} />
+        ))}
+        {[70, 178, 286, 394].map((x) => (
+          <Wire key={`s${x}`} d={`M${x} 196 V236`} delay={760} />
+        ))}
+        <Wire d="M70 288 V308 H88 V328" delay={820} />
+        <Wire d="M178 288 V308 H232 V328" delay={840} />
+        <Wire d="M286 288 V308 H376 V328" delay={860} />
+        <Wire d="M394 288 V308 H376" delay={880} />
+        {[88, 232, 376].map((x) => (
+          <Wire key={`d${x}`} d={`M${x} 380 V420`} delay={900} />
+        ))}
       </g>
-      <Label x={93} y={ROW.cloud + 28} anchor="middle" tone="muted" size={11} delay={840}>AWS</Label>
-      <Label x={232} y={ROW.cloud + 28} anchor="middle" tone="muted" size={11} delay={860}>AZURE</Label>
-      <Label x={370} y={ROW.cloud + 28} anchor="middle" tone="muted" size={11} delay={880}>GCP</Label>
-
-      {/* Rails spanning every layer */}
-      {[
-        { x: 464, label: "DEVOPS · CI/CD · INFRASTRUCTURE AS CODE" },
-        { x: 520, label: "SECURITY · ZERO TRUST · ENCRYPTION" },
-      ].map((rail, i) => (
-        <g key={rail.x}>
-          <Node x={rail.x} y={ROW.clients} w={40} h={ROW.cloud + 48 - ROW.clients} delay={300 + i * 120} />
-          <Label x={rail.x + 24} y={ROW.cloud + 36} rotate={-90} tone="muted" delay={500 + i * 120}>
-            {rail.label}
-          </Label>
-        </g>
-      ))}
-      {RAIL_TAPS.map((y) => (
-        <g key={y}>
-          <Wire d={`M440 ${y} H464`} dashed delay={900} />
-          <Wire d={`M504 ${y} H520`} dashed delay={940} />
-        </g>
-      ))}
-
-      {/* Wires between layers */}
-      {[88, 232, 376].map((x) => (
-        <Wire key={`c${x}`} d={`M${x} 116 V156`} delay={700} />
-      ))}
-      {[70, 178, 286, 394].map((x) => (
-        <Wire key={`s${x}`} d={`M${x} 196 V236`} delay={760} />
-      ))}
-      <Wire d="M70 288 V308 H88 V328" delay={820} />
-      <Wire d="M178 288 V308 H232 V328" delay={840} />
-      <Wire d="M286 288 V308 H376 V328" delay={860} />
-      <Wire d="M394 288 V308 H376" delay={880} />
-      {[88, 232, 376].map((x) => (
-        <Wire key={`d${x}`} d={`M${x} 380 V420`} delay={900} />
-      ))}
 
       {/* Title block */}
       <g className="bp-fade" style={{ animationDelay: "1000ms" }}>
@@ -138,7 +141,9 @@ export function HeroDiagram({ className }: { className?: string }) {
       <Label x={422} y={507} size={8.5} delay={1140}>LOCATION</Label>
       <Label x={422} y={525} tone="brand" size={9} delay={1140}>{company.coordinates.replace(" · ", " ")}</Label>
 
-      <BlueprintLoop spec={LOOP} />
+      <g data-hero-plot>
+        <BlueprintLoop spec={LOOP} />
+      </g>
     </svg>
   );
 }

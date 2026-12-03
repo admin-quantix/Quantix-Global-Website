@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
 import { CapabilityBlueprint } from "@/components/blueprint/capability-blueprint";
 import { HeroDiagram } from "@/components/blueprint/hero-diagram";
+import { HeroStage } from "@/components/blueprint/hero-stage";
 import { ProcessTimeline } from "@/components/process/process-timeline";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
@@ -43,7 +44,9 @@ export default function HomePage() {
             </p>
           </div>
           <div className="lg:col-span-6 xl:col-span-6">
-            <HeroDiagram className="h-auto w-full" />
+            <HeroStage>
+              <HeroDiagram className="h-auto w-full" />
+            </HeroStage>
           </div>
         </div>
         <div className="shell relative pb-16 md:pb-24">

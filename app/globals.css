@@ -407,3 +407,25 @@
     animation: page-reveal 720ms var(--ease-quint) 40ms backwards;
   }
 }
+
+/* Hero QX-01 (components/blueprint/hero-stage.tsx): the SVG drawing hands over to the 3D canvas once
+   it has rendered a frame. The sheet's frame, ruler and title block stay; paused SVG loops cost nothing. */
+[data-hero-canvas] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-quint);
+}
+[data-hero-stage="3d"] [data-hero-canvas] {
+  opacity: 1;
+}
+[data-hero-plot] {
+  transition: opacity 500ms var(--ease-quint);
+}
+[data-hero-stage="3d"] [data-hero-plot] {
+  opacity: 0;
+}
+[data-hero-stage="3d"] [data-hero-plot] * {
+  animation-play-state: paused !important;
+}
