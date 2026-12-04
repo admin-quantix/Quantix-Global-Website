@@ -61,7 +61,12 @@ function buildLlmsTxt() {
     `- [YouTube](${company.youtubeUrl})`,
     "",
   ];
-  return lines.join("\n");
+  // Plain ASCII punctuation: a .txt file opened without a charset would show "–" as "â€“".
+  return lines
+    .join("\n")
+    .replace(/[–—]/g, "-")
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"');
 }
 
 export function GET() {
