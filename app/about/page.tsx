@@ -7,9 +7,17 @@ import { FeatureGrid } from "@/components/site/feature-grid";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
 import { StatsStrip } from "@/components/site/stats-strip";
-import { about } from "@/content/company";
+import { about, company } from "@/content/company";
 import { services } from "@/content/services";
 import { pageMetadata } from "@/lib/seo";
+
+/** Bolds the company motto (company.tagline) wherever it appears in a sentence. */
+function withMotto(text: string) {
+  const parts = text.split(company.tagline);
+  return parts.flatMap((part, i) =>
+    i === 0 ? [part] : [<strong key={i} className="font-semibold">{company.tagline}</strong>, part]
+  );
+}
 
 export const metadata = pageMetadata({
   title: "About",
@@ -44,7 +52,7 @@ export default function AboutPage() {
             <div key={block.label} data-spotlight className="flex">
               <Reveal className="w-full p-6 md:p-10" delay={i * 0.09}>
                 <h2 className="text-label text-brand-hi">{block.label}</h2>
-                <p className="mt-6 text-h3 font-normal text-fg">{block.body}</p>
+                <p className="mt-6 text-h3 font-normal text-fg">{withMotto(block.body)}</p>
               </Reveal>
             </div>
           ))}

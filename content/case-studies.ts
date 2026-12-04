@@ -40,8 +40,6 @@ export const caseStudies: CaseStudy[] = [
       { name: "AWS", layer: "infrastructure" },
     ],
     results: [
-      { value: "300%", label: "Increase in online sales" },
-      { value: "50%", label: "Reduction in cart abandonment" },
       { value: "Real-time", label: "Inventory management" },
     ],
   },
@@ -59,8 +57,6 @@ export const caseStudies: CaseStudy[] = [
       { name: "Redis", layer: "data" },
     ],
     results: [
-      { value: "99.9%", label: "Uptime achieved" },
-      { value: "Zero", label: "Security breaches" },
       { value: "40%", label: "Faster transaction processing" },
     ],
   },
@@ -78,8 +74,6 @@ export const caseStudies: CaseStudy[] = [
       { name: "Kubernetes", layer: "infrastructure" },
     ],
     results: [
-      { value: "25%", label: "Reduction in customer wait times" },
-      { value: "94%", label: "Demand-forecast accuracy" },
       { value: "30%", label: "Operational cost savings" },
     ],
   },

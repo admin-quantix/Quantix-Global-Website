@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
 import { cn } from "@/lib/utils";
+import { EngineeredTitle } from "./engineered-title";
 
 type Crumb = { href?: string; label: string };
 
@@ -31,6 +32,7 @@ export function PageHero({
   index,
   crumbs,
   title,
+  titleLightFrom,
   lead,
   actions,
   aside,
@@ -39,6 +41,8 @@ export function PageHero({
   index: string;
   crumbs: Crumb[];
   title: React.ReactNode;
+  /** Where the title turns from bold to light, when its comma doesn't say (see EngineeredTitle). */
+  titleLightFrom?: string;
   lead?: React.ReactNode;
   actions?: React.ReactNode;
   aside?: React.ReactNode;
@@ -50,7 +54,9 @@ export function PageHero({
       <div className="shell relative grid gap-12 pt-28 pb-16 md:pt-36 md:pb-24 lg:grid-cols-12 lg:gap-6">
         <div className={cn("min-w-0", aside ? "lg:col-span-6 xl:col-span-6" : "lg:col-span-10 xl:col-span-9")}>
           <Breadcrumb index={index} crumbs={crumbs} />
-          <h1 className="mt-6 text-h1">{title}</h1>
+          <h1 className="headline-engineered text-h1-engineered mt-6">
+            <EngineeredTitle lightFrom={titleLightFrom}>{title}</EngineeredTitle>
+          </h1>
           {lead && <p className="mt-6 max-w-[60ch] text-body-lg text-fg-muted">{lead}</p>}
           {actions && <div className="mt-10 flex flex-wrap gap-3">{actions}</div>}
         </div>

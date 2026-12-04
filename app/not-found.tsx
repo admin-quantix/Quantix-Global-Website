@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
 import { PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { SectionIndex } from "@/components/site/section";
+import { EngineeredTitle } from "@/components/site/engineered-title";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -14,8 +15,8 @@ export default function NotFound() {
       <BlueprintGround />
       <div className="shell relative flex min-h-[70vh] flex-col justify-center pt-28 pb-20">
         <SectionIndex index="404" label="Not found" />
-        <h1 id="nf-title" className="mt-6 max-w-[18ch] text-h1">
-          This drawing isn&apos;t in the set.
+        <h1 id="nf-title" className="headline-engineered text-h1-engineered mt-6 max-w-[18ch]">
+          <EngineeredTitle>{"This drawing isn't in the set."}</EngineeredTitle>
         </h1>
         <p className="mt-6 max-w-[48ch] text-body-lg text-fg-muted">
           The page you&apos;re looking for doesn&apos;t exist or has moved.

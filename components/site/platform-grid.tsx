@@ -13,10 +13,9 @@ export function PlatformGrid() {
             </span>
             <h3 className="mt-8 text-h4">{p.title}</h3>
             <p className="mt-2 text-body-sm text-fg-muted">{p.body}</p>
-            <ul className="mt-6 grid gap-2 border-t border-line pt-5">
+            <ul className="list-chevron mt-6 grid gap-2 border-t border-line pt-5">
               {p.bullets.map((b) => (
-                <li key={b} className="text-meta flex items-center gap-2.5 text-fg-muted">
-                  <span aria-hidden className="h-px w-3 bg-line-input" />
+                <li key={b} className="text-meta text-fg-muted">
                   {b}
                 </li>
               ))}

@@ -43,6 +43,8 @@ export type Service = {
   title: string;
   shortTitle: string;
   headline: string;
+  /** Where the page title turns from bold to light, for headlines with no comma (EngineeredTitle). */
+  headlineLightFrom?: string;
   summary: string;
   lead: string;
   process: ProcessKey;
@@ -173,6 +175,7 @@ export const services: Service[] = [
     title: "Cloud Services",
     shortTitle: "Cloud Services",
     headline: "Move to the cloud with minimal downtime.",
+    headlineLightFrom: "minimal downtime.",
     summary: "Scalable cloud infrastructure and migration services for performance and reliability.",
     lead: "Migration, infrastructure, security, DevOps, analytics and 24/7 managed services across AWS, Microsoft Azure and Google Cloud.",
     process: "cloud",
@@ -308,7 +311,6 @@ export const cloudBenefits: Feature[] = [
 
 export const cloudFigures = [
   { value: "40%", num: 40, suffix: "%", label: "Average cost reduction in the first year" },
-  { value: "99.9%", num: 99.9, suffix: "%", label: "Uptime guarantee" },
   { value: "3x", num: 3, suffix: "x", label: "Faster deployment speed" },
 ];
 

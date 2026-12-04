@@ -15,7 +15,7 @@ export const company = {
   /** The home hero paragraph: the description with the city shortened. SEO and llms.txt keep the full name. */
   heroLead:
     "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from our base in HCM.",
-  email: "admin@quantix.global",
+  email: "admin+enquiries@quantix.global",
   phone: "+84 03777 40419",
   // Dialled in international form, so the leading 0 of the local number is dropped
   phoneHref: "tel:+84377740419",
@@ -65,9 +65,9 @@ export const about = {
   headline: "We believe in good ideas, flexibility and precision.",
   lead: "A software and IT consulting team in Ho Chi Minh City. We design, build and run systems for clients in Vietnam and abroad, and stay with them after launch.",
   vision:
-    "To be the technology partner that transforms businesses through innovative digital solutions, empowering organizations to thrive in the digital age with software development and strategic consulting.",
+    "We help businesses grow and succeed in the digital world through custom software and smart strategy; Driving Innovation every step of the way.",
   mission:
-    "We build custom software and give practical IT advice that helps our clients grow, run more efficiently and get lasting value from technology.",
+    "We build custom software and provide practical IT guidance to help businesses grow, work smarter, and get lasting value from their technology.",
   closing:
     "We're on a mission to enhance the growth of your business with high-quality digital solutions and development.",
   values: [

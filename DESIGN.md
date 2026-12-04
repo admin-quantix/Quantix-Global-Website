@@ -61,7 +61,7 @@ Primary nav: `Services ▾ · Tech Stack · Portfolio · Innovation · About · 
 | Name | Quantix Global ("Quantix") |
 | Address | 87A Ham Nghi, Saigon Ward, Ho Chi Minh City, Vietnam |
 | Phone | +84 03777 40419 (dials +84377740419) |
-| Email | admin@quantix.global |
+| Email | admin+enquiries@quantix.global |
 | Hours | Mon–Fri 9:00 AM – 6:00 PM · Sat–Sun closed |
 | Response promise | "We'll respond within 24 hours during business days" |
 | Why us (contact page) | 24/7 support available · Free initial consultation · Expert team of developers · Proven track record |
@@ -91,16 +91,16 @@ Primary nav: `Services ▾ · Tech Stack · Portfolio · Innovation · About · 
 
 **`/services/it-consulting`:** 6 areas (Digital Strategy, IT Infrastructure, Cybersecurity, Cloud Migration, Data Analytics, Technology Assessment, 4 bullets each) · process Assessment → Strategy → Implementation → Optimization · Why us (Strategic Focus, Rapid Implementation, Innovation Leadership) · principles (Partnership Approach, Data-Driven Decisions, Future-Ready Solutions) · industries (F&B, Finance, E-commerce, with their descriptions; Healthcare replaced by F&B 2026-12 at the owner's request).
 
-**`/services/cloud-services`:** 6 solutions (Cloud Migration, Cloud Infrastructure, Cloud Security, DevOps & Automation, Cloud Analytics, Managed Services, 4 bullets each) · platforms (AWS: EC2, S3, RDS, Lambda; AWS Certified Solutions Architects, Well-Architected Framework, cost optimization · Azure: certified professionals, hybrid cloud, enterprise integration · GCP: certified engineers, AI/ML integration, BigQuery analytics) · migration process Assessment → Planning → Migration → Optimization · benefits and figures kept as the live site states them: "up to 40%" cost reduction, 40% average first-year cost reduction, 99.9% uptime guarantee, 3x faster deployment.
+**`/services/cloud-services`:** 6 solutions (Cloud Migration, Cloud Infrastructure, Cloud Security, DevOps & Automation, Cloud Analytics, Managed Services, 4 bullets each) · platforms (AWS: EC2, S3, RDS, Lambda; AWS Certified Solutions Architects, Well-Architected Framework, cost optimization · Azure: certified professionals, hybrid cloud, enterprise integration · GCP: certified engineers, AI/ML integration, BigQuery analytics) · migration process Assessment → Planning → Migration → Optimization · benefits and figures kept as the live site states them: "up to 40%" cost reduction, 40% average first-year cost reduction, 3x faster deployment. (The live site's "99.9% uptime guarantee" was removed 2026-12 at the owner's request as unverifiable.)
 
 **`/tech-stack`:** 4 groups × 4: Frontend (React, Next.js, TypeScript, Tailwind CSS) · Backend (Node.js, Python, Go, Rust) · Cloud & DevOps (AWS, Docker, Kubernetes, Terraform) · Databases (PostgreSQL, MongoDB, Redis, Elasticsearch), with their one-line roles. The tech lists from the service pages are merged in as "also used" (Vue/Nuxt, Django, Spring, .NET, MySQL, Azure, GCP, Flutter, React Native, Electron).
 
 **`/portfolio`:** 6 case studies, verbatim:
 | Slug | Category | Title | Stack | Results |
 |---|---|---|---|---|
-| `e-commerce-revolution` | Full-Stack Development | E-commerce Modernization | Next.js, Python, TensorFlow, AWS, PostgreSQL | 300% increase in online sales · 50% reduction in cart abandonment · Real-time inventory management |
-| `fintech-security-platform` | Blockchain & Security | Fintech Security Platform | React, Node.js, Blockchain, Machine Learning, Redis | 99.9% uptime · Zero security breaches · 40% faster transaction processing |
-| `fnb-analytics-suite` | Data Science & AI | F&B Analytics Suite (was Healthcare Analytics Suite; reworded 2026-12 at the owner's request, figures kept) | Python, TensorFlow, Docker, Kubernetes, MongoDB | 25% reduction in customer wait times · Demand-forecast accuracy 94% · 30% operational cost savings |
+| `e-commerce-revolution` | Full-Stack Development | E-commerce Modernization | Next.js, Python, TensorFlow, AWS, PostgreSQL | Real-time inventory management (300% sales and 50% cart-abandonment figures removed 2026-12 at the owner's request) |
+| `fintech-security-platform` | Blockchain & Security | Fintech Security Platform | React, Node.js, Blockchain, Machine Learning, Redis | 40% faster transaction processing (99.9% uptime and "Zero security breaches" removed 2026-12 at the owner's request) |
+| `fnb-analytics-suite` | Data Science & AI | F&B Analytics Suite (was Healthcare Analytics Suite; reworded 2026-12 at the owner's request, figures kept) | Python, TensorFlow, Docker, Kubernetes, MongoDB | 30% operational cost savings (25% wait-time and 94% forecast-accuracy figures removed 2026-12 at the owner's request) |
 | ~~`smart-city-iot-network`~~ *(removed 2026-12 at the owner's request)* | IoT & Cloud Infrastructure | Smart City IoT Network | Go, MQTT, InfluxDB, Grafana, Azure IoT | 20% reduction in traffic congestion · Real-time environmental monitoring · Energy consumption optimized by 35% |
 | ~~`edtech-learning-platform`~~ *(removed 2026-12 at the owner's request)* | Education Technology | EdTech Learning Platform | React, WebRTC, Python, TensorFlow, PostgreSQL | 2M+ active students · 85% course completion rate · Personalized learning paths |
 | ~~`enterprise-cloud-migration`~~ *(removed 2026-12 at the owner's request)* | Cloud Infrastructure | Enterprise Cloud Migration | AWS, Terraform, Docker, Kubernetes, Microservices | Zero downtime migration · 60% cost reduction · 10x improved scalability |
@@ -290,7 +290,7 @@ All motion uses `motion` with `LazyMotion` + `domAnimation` (≈15 kB) and `m.*`
 
 ### 6.3 Case Study Drawer (Home §05, `/portfolio`)
 
-- **Grid:** 6 hairline cells. Each shows the mono category, title, a two-line description, stack chips and the **lead result as a mono metric** (e.g. `300%` "increase in online sales").
+- **Grid:** 6 hairline cells. Each shows the mono category, title, a two-line description, and stack chips. (The card's lead-result metric was removed 2026-12 at the owner's request; results show only on the case study itself.)
 - **Open:** a client-side drawer (`components/work/case-drawer.tsx`; the static export for AWS Amplify can't use intercepting routes). Clicking a case card opens a right-side drawer (full-screen sheet on mobile) and adds `?case=<slug>` to the URL, so the view is shareable and Back closes it. The card's href is the full `/portfolio/[slug]/` page, used for new tabs, crawlers and no-JS. The title and category morph from card to drawer with a shared `layoutId`.
 - **Drawer structure** (D8):
   `01 // CHALLENGE` (existing description) → `02 // STACK USED` (a layered SVG with the listed technologies placed in client / service / data / infrastructure rows) → `03 // OUTCOME` (results as mono metric tiles, verbatim) → prev/next project → CTA.

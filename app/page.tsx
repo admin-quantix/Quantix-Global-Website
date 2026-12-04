@@ -31,11 +31,11 @@ export default function HomePage() {
               <span className="text-brand-hi">00</span>
               <span className="text-fg-subtle">{" // "}{company.name} · {company.tagline}</span>
             </p>
-            <h1 id="hero-title" className="hero-headline mt-6">
+            <h1 id="hero-title" className="headline-engineered hero-headline mt-6">
               <span className="block font-bold">Custom software</span>{" "}
               <span className="block font-light">engineered</span>{" "}
               <span className="block font-light">
-                end to end<span className="hero-headline-dot">.</span>
+                end to end<span className="headline-accent">.</span>
               </span>
             </h1>
             <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">{company.heroLead}</p>

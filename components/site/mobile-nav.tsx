@@ -80,7 +80,7 @@ export function MobileNav({ pathname }: { pathname: string }) {
           <SheetClose asChild>
             <Button asChild size="lg" className="mt-8 w-full justify-between">
               <Link href="/contact">
-                Contact us
+                Contact Us
                 <ArrowRight aria-hidden strokeWidth={1.5} />
               </Link>
             </Button>

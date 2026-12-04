@@ -109,7 +109,7 @@ export function CountUp({
 
 const NUMERIC_METRIC = /^(\d+(?:\.\d+)?)(.*)$/;
 
-/** Parses strings like "300%", "99.9%", or "3x" into a blurred CountUp; leaves non-numeric labels as-is. */
+/** Parses strings like "40%", "94%", or "3x" into a blurred CountUp; leaves non-numeric labels as-is. */
 export function CountUpText({ value, delay = 0 }: { value: string; delay?: number }) {
   const match = NUMERIC_METRIC.exec(value.trim());
   if (!match) return <>{value}</>;

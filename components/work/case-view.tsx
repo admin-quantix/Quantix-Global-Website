@@ -33,7 +33,14 @@ export function CaseView({ study, compact = false }: { study: CaseStudy; compact
         <h2 id={`${study.slug}-outcome`} className="sr-only">
           Outcome
         </h2>
-        <dl className={cn("cells mt-6 overflow-hidden rounded-xl", compact ? "sm:grid-cols-3" : "md:grid-cols-3")}>
+        {/* One column per result (up to three), so a single result spans the full width. */}
+        <dl
+          className={cn(
+            "cells mt-6 overflow-hidden rounded-xl",
+            study.results.length === 2 && (compact ? "sm:grid-cols-2" : "md:grid-cols-2"),
+            study.results.length >= 3 && (compact ? "sm:grid-cols-3" : "md:grid-cols-3"),
+          )}
+        >
           {study.results.map((r, i) => (
             <div key={r.label} className="flex flex-col-reverse gap-3 p-6">
               <dt className="text-body-sm text-fg-muted">{r.label}</dt>

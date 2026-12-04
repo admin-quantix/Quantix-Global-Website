@@ -4,6 +4,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { SectionIndex } from "@/components/site/section";
 import { company, fullAddress } from "@/content/company";
 import { pageMetadata } from "@/lib/seo";
+import { EngineeredTitle } from "@/components/site/engineered-title";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -20,8 +21,8 @@ export default function ContactPage() {
       <BlueprintGround className="inset-x-0 top-0 h-[480px]" />
       <div className="shell relative pt-28 pb-20 md:pt-36 md:pb-28">
         <SectionIndex index="M" label="Contact" />
-        <h1 id="contact-title" className="mt-6 text-h1">
-          Let&apos;s start the conversation.
+        <h1 id="contact-title" className="headline-engineered text-h1-engineered mt-6">
+          <EngineeredTitle>{"Let's start the conversation."}</EngineeredTitle>
         </h1>
         <p className="mt-6 max-w-[52ch] text-body-lg text-fg-muted">
           Tell us what you&apos;re building. The first consultation is free, and {company.responsePromise.charAt(0).toLowerCase() + company.responsePromise.slice(1)}

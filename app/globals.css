@@ -117,12 +117,12 @@
   letter-spacing: -0.045em;
   font-weight: 600;
 }
-/* Home hero headline (app/page.tsx): three lines, ~13% smaller than text-display, white-to-slate
-   gradient, red period, and a red hairline on its left edge that echoes the blueprint's red nodes. */
-@utility hero-headline {
+/* Engineered headline look, shared by the home hero and every page title (EngineeredTitle,
+   components/site/engineered-title.tsx): white-to-slate gradient, tight tracking, red final
+   punctuation (headline-accent) and a red hairline on the left edge that echoes the blueprint's red
+   nodes. Size comes from hero-headline or text-h1-engineered; these never set the same property. */
+@utility headline-engineered {
   position: relative;
-  /* 12.2cqi caps it to the column (an @container in page.tsx) so "Custom software" never wraps. */
-  font-size: min(clamp(2.4rem, 1.3rem + 3.8vw, 4.75rem), 12.2cqi);
   line-height: 1.02;
   letter-spacing: -0.035em;
   color: transparent;
@@ -145,9 +145,37 @@
     }
   }
 }
-@utility hero-headline-dot {
+@utility headline-accent {
   color: var(--q-brand-hi);
   -webkit-text-fill-color: var(--q-brand-hi);
+}
+/* Home hero headline size (app/page.tsx): ~13% smaller than text-display. 12.2cqi caps it to the
+   column (an @container in page.tsx) so "Custom software" never wraps. */
+@utility hero-headline {
+  font-size: min(clamp(2.4rem, 1.3rem + 3.8vw, 4.75rem), 12.2cqi);
+}
+/* Page titles: text-h1's size, with the weights set per phrase by EngineeredTitle. */
+@utility text-h1-engineered {
+  font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
+  font-weight: 600;
+}
+/* Bulleted lists: a small brand-red chevron before each item (feature-grid.tsx, platform-grid.tsx). */
+@utility list-chevron {
+  list-style: none;
+  & > li {
+    display: flex;
+    align-items: center;
+    gap: 0 10px;
+  }
+  & > li::before {
+    content: "";
+    flex: none;
+    width: 0.4em;
+    height: 0.4em;
+    border-right: 3px solid var(--q-brand-hi);
+    border-bottom: 3px solid var(--q-brand-hi);
+    transform: rotate(-45deg);
+  }
 }
 @utility text-h1 {
   font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);

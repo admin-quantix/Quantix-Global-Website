@@ -1,3 +1,4 @@
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { company } from "@/content/company";
 import { services } from "@/content/services";
@@ -13,6 +14,10 @@ const companyLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** Office details: icon on the first line, text beside it. */
+const officeItem = "group flex items-start gap-2.5 hover:text-fg";
+const officeIcon = "mt-[0.2em] size-4 shrink-0 text-fg-subtle transition-colors group-hover:text-brand-hi";
+
 export function Footer() {
   return (
     <footer className="border-t border-line bg-surface-1">
@@ -26,7 +31,7 @@ export function Footer() {
 
         <nav aria-label="Services" className="md:col-span-4 lg:col-span-2">
           <h2 className="text-label text-fg-subtle">Services</h2>
-          <ul className="mt-4 grid gap-2.5 text-body-sm">
+          <ul className="list-chevron mt-4 grid gap-2.5 text-body-sm">
             {services.map((s) => (
               <li key={s.slug}>
                 <Link href={`/services/${s.slug}`} className="link-underline text-fg-muted hover:text-fg">
@@ -39,7 +44,7 @@ export function Footer() {
 
         <nav aria-label="Company" className="md:col-span-4 lg:col-span-2">
           <h2 className="text-label text-fg-subtle">Company</h2>
-          <ul className="mt-4 grid gap-2.5 text-body-sm">
+          <ul className="list-chevron mt-4 grid gap-2.5 text-body-sm">
             {companyLinks.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="link-underline text-fg-muted hover:text-fg">
@@ -53,16 +58,21 @@ export function Footer() {
         <div className="md:col-span-4 lg:col-span-4">
           <h2 className="text-label text-fg-subtle">Office</h2>
           <address className="mt-4 grid gap-2.5 text-body-sm text-fg-muted not-italic">
-            <a href={company.mapsUrl} target="_blank" rel="noreferrer" className="hover:text-fg">
-              {company.address.street},
-              <br />
-              {company.address.locality}, {company.address.city}, {company.address.country}
-              <span className="sr-only"> (opens Google Maps)</span>
+            <a href={company.mapsUrl} target="_blank" rel="noreferrer" className={officeItem}>
+              <MapPin aria-hidden strokeWidth={1.5} className={officeIcon} />
+              <span>
+                {company.address.street},
+                <br />
+                {company.address.locality}, {company.address.city}, {company.address.country}
+                <span className="sr-only"> (opens Google Maps)</span>
+              </span>
             </a>
-            <a href={company.phoneHref} className="hover:text-fg">
+            <a href={company.phoneHref} className={officeItem}>
+              <Phone aria-hidden strokeWidth={1.5} className={officeIcon} />
               {company.phone}
             </a>
-            <a href={`mailto:${company.email}`} className="hover:text-fg">
+            <a href={`mailto:${company.email}`} className={officeItem}>
+              <Mail aria-hidden strokeWidth={1.5} className={officeIcon} />
               {company.email}
             </a>
           </address>

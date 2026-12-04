@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { caseStudies, getCaseStudy, type CaseStudy } from "@/content/case-studies";
 import { company } from "@/content/company";
 import { CaseView } from "./case-view";
+import { EngineeredTitle } from "@/components/site/engineered-title";
 
 /**
  * Case-study drawer (DESIGN.md §6.3). The site is a static export, which can't use an intercepting
@@ -123,7 +124,9 @@ function CaseDrawer({
             className="px-6 pt-10 pb-12 md:px-10"
           >
             <p className="text-label text-fg-subtle">{study.category}</p>
-            <Dialog.Title className="mt-3 text-h1 text-fg">{study.title}</Dialog.Title>
+            <Dialog.Title className="headline-engineered text-h1-engineered mt-3">
+              <EngineeredTitle>{study.title}</EngineeredTitle>
+            </Dialog.Title>
             <SheetDescription className="sr-only">{study.summary}</SheetDescription>
             <div className="mt-12">
               <CaseView study={study} compact />

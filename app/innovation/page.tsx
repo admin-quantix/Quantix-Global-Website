@@ -6,6 +6,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
 import { innovationFocus, innovationProjects } from "@/content/innovation";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 const description =
   "Our research and prototype projects. Partner with us to explore emerging technologies and turn ideas into working systems.";
@@ -42,7 +43,14 @@ export default function InnovationPage() {
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-label text-fg-subtle">{p.code}</span>
                   <span className="text-label inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-fg-muted">
-                    <span aria-hidden className="bp-pulse size-1.5 rounded-full bg-brand-hi" />
+                    {/* Green for projects in production, red while still in development or testing. */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "bp-pulse size-1.5 rounded-full",
+                        p.status === "Production" ? "bg-emerald-400" : "bg-brand-hi",
+                      )}
+                    />
                     {p.status}
                   </span>
                 </div>

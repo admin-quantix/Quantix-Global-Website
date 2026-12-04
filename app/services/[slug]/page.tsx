@@ -89,6 +89,7 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
         index={service.index}
         crumbs={[{ href: "/services", label: "Services" }, { label: service.shortTitle }]}
         title={service.headline}
+        titleLightFrom={service.headlineLightFrom}
         lead={service.lead}
         actions={
           <>
@@ -188,7 +189,7 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
             lead="Lower cost, elastic scale and enterprise-grade security."
             surface
           >
-            <dl className="cells overflow-hidden rounded-xl md:grid-cols-3">
+            <dl className="cells overflow-hidden rounded-xl md:grid-cols-2">
               {cloudFigures.map((f, idx) => (
                 <div key={f.label} data-spotlight className="flex">
                   <Reveal className="flex w-full flex-col-reverse gap-3 p-6 md:p-8" delay={idx * 0.09}>

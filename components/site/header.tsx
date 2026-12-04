@@ -232,7 +232,7 @@ export function HeaderView({ pathname }: { pathname: string }) {
         <div className="flex items-center gap-2">
           <Button asChild size="sm" className="hidden pr-3 sm:inline-flex">
             <Link href="/contact">
-              Contact
+              Contact Us
               <ArrowRight
                 aria-hidden
                 strokeWidth={1.5}

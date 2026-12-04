@@ -1,5 +1,4 @@
 import { ArrowUpRight } from "lucide-react";
-import { CountUpText } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import type { CaseStudy } from "@/content/case-studies";
 import { cn } from "@/lib/utils";
@@ -8,17 +7,17 @@ import { CaseLink } from "./case-link";
 /**
  * Portfolio cell. A click opens the case study in the drawer (case-drawer.tsx); the href is the full
  * /portfolio/[slug]/ page.
- * Each card spans five rows of a subgrid, so labels, titles, summaries and stacks line up across a row
- * even when one card's copy wraps further than its neighbours'.
+ * Each card spans four rows of a subgrid, so labels, titles, summaries and stacks line up across a row
+ * even when one card's copy wraps further than its neighbours'. No result metric on the card: results
+ * live on the case study itself (case-view.tsx).
  */
 export function CaseCard({ study, index, className }: { study: CaseStudy; index: number; className?: string }) {
-  const lead = study.results[0];
   return (
     <Reveal
       as="article"
       spotlight
       delay={(index % 3) * 0.09}
-      className={cn("group relative row-span-5 grid grid-rows-subgrid gap-y-0 p-6 md:p-8", className)}
+      className={cn("group relative row-span-4 grid grid-rows-subgrid gap-y-0 p-6 md:p-8", className)}
     >
       <div className="flex items-start justify-between gap-4">
         <p className="text-label text-fg-subtle">
@@ -29,12 +28,6 @@ export function CaseCard({ study, index, className }: { study: CaseStudy; index:
           strokeWidth={1.5}
           className="size-5 shrink-0 text-fg-subtle transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-hi"
         />
-      </div>
-      <div className="pt-10">
-        <p className="text-metric text-fg">
-          <CountUpText value={lead.value} delay={(index % 3) * 90} />
-        </p>
-        <p className="mt-2 text-body-sm text-fg-muted">{lead.label}</p>
       </div>
       <h3 className="pt-10 text-h3">
         <CaseLink
