@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 
 /**
  * Electrons travelling the blueprint grid: small charges that run along the 1px lines, turn at
- * intersections and leave a short fading trace. Decorative and deliberately quiet.
+ * intersections and leave a short fading trace. Decorative and deliberately quiet. With `flashes`,
+ * random grid cells also light up faintly and fade, a few at a time.
  *
  * Geometry must match `@utility blueprint-grid` in globals.css: a 1px line every 64px, shifted -1px,
  * so line k covers [64k - 1, 64k) and its centre is 64k - 0.5.
@@ -54,6 +55,22 @@ type Tick = {
 const TICK_LIFE = 0.32; // seconds a turn crosshair stays illuminated
 const TICK_ARM = 3.5; // px half-length of intersection crosshair
 
+/** A grid cell that briefly lights up and fades (opt-in: `flashes`). Cell (i, j) is the 64px square
+ *  whose right and bottom edges are grid lines i and j. */
+type Flash = {
+  i: number;
+  j: number;
+  age: number;
+  life: number;
+  peak: number; // 0–1 scale on FLASH_FILL / FLASH_EDGE
+};
+
+const FLASH_LIFE: [number, number] = [1.4, 2.6]; // seconds from dark to lit to dark
+const FLASH_GAP: [number, number] = [0.2, 0.8]; // seconds between new flashes
+const FLASH_MAX = 9; // lit at once
+const FLASH_FILL = 0.075; // peak fill alpha: a faint wash of light, not a block
+const FLASH_EDGE = 0.22; // peak alpha of the cell's own grid lines
+
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
 const node = (k: number) => k * MODULE - 0.5;
@@ -83,7 +100,7 @@ function makeSprite([r, g, b]: Rgb, dpr: number) {
   return sprite;
 }
 
-export function ElectronField({ density = 1 }: { density?: number }) {
+export function ElectronField({ density = 1, flashes = false }: { density?: number; flashes?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -102,6 +119,8 @@ export function ElectronField({ density = 1 }: { density?: number }) {
     let dpr = 1;
     const electrons: Electron[] = [];
     const ticks: Tick[] = [];
+    const lit: Flash[] = [];
+    let nextFlash = rand(0.3, 1.2); // seconds until the next flash
 
     let raf = 0;
     let last = 0;
@@ -195,10 +214,49 @@ export function ElectronField({ density = 1 }: { density?: number }) {
       }
     }
 
+    function stepFlashes(dt: number) {
+      for (let k = lit.length - 1; k >= 0; k--) {
+        lit[k].age += dt;
+        if (lit[k].age >= lit[k].life) lit.splice(k, 1);
+      }
+      nextFlash -= dt;
+      if (nextFlash > 0) return;
+      nextFlash = rand(...FLASH_GAP);
+      // Upper part of the ground (it fades out below) and below the header row.
+      const maxJ = Math.max(FIRST_ROW, Math.ceil(rows * 0.7));
+      if (lit.length >= FLASH_MAX || cols < 1 || maxJ < FIRST_ROW) return;
+      const i = randInt(1, cols);
+      const j = randInt(FIRST_ROW, maxJ);
+      if (lit.some((f) => Math.abs(f.i - i) <= 1 && Math.abs(f.j - j) <= 1)) return; // keep them apart
+      lit.push({ i, j, age: 0, life: rand(...FLASH_LIFE), peak: rand(0.55, 1) });
+    }
+
+    function drawFlashes() {
+      const [r, g, b] = palette[0];
+      for (const f of lit) {
+        const s = Math.sin((f.age / f.life) * Math.PI);
+        const a = s * s * f.peak; // soft in, soft out
+        if (a <= 0.005) continue;
+        // The cell's lines sit at node(i - 1) and node(i); its inside is [64(i-1), 64i - 1).
+        const x = (f.i - 1) * MODULE;
+        const y = (f.j - 1) * MODULE;
+        const inner = MODULE - 1;
+        const glow = ctx!.createRadialGradient(x + inner / 2, y + inner / 2, 0, x + inner / 2, y + inner / 2, inner * 0.75);
+        glow.addColorStop(0, `rgba(232, 236, 244, ${FLASH_FILL * a})`);
+        glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${FLASH_FILL * 0.35 * a})`);
+        ctx!.fillStyle = glow;
+        ctx!.fillRect(x, y, inner, inner);
+        ctx!.strokeStyle = `rgba(${r}, ${g}, ${b}, ${FLASH_EDGE * a})`;
+        ctx!.strokeRect(x - 0.5, y - 0.5, MODULE, MODULE);
+        dirty.push(x - 2, y - 2, MODULE + 4, MODULE + 4);
+      }
+    }
+
     function draw() {
       for (let k = 0; k < dirty.length; k += 4) ctx!.clearRect(dirty[k], dirty[k + 1], dirty[k + 2], dirty[k + 3]);
       dirty = [];
       ctx!.lineWidth = 1;
+      if (flashes) drawFlashes();
       for (const e of electrons) {
         if (e.age < 0) continue;
         const envelope = Math.max(0, Math.min(1, e.age / FADE_IN, (e.life - e.age) / FADE_OUT));
@@ -295,6 +353,7 @@ export function ElectronField({ density = 1 }: { density?: number }) {
       const dt = Math.min(0.05, (now - last) / 1000); // no jumps after a paused tab
       last = now;
       for (const e of electrons) step(e, dt);
+      if (flashes) stepFlashes(dt);
       for (let i = ticks.length - 1; i >= 0; i--) {
         ticks[i].age += dt;
         if (ticks[i].age >= TICK_LIFE) ticks.splice(i, 1);
@@ -354,7 +413,7 @@ export function ElectronField({ density = 1 }: { density?: number }) {
       intersectionObserver.disconnect();
       reducedMotion.removeEventListener("change", sync);
     };
-  }, [density]);
+  }, [density, flashes]);
 
   return <canvas ref={ref} className="absolute inset-0 size-full" />;
 }

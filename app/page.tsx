@@ -24,7 +24,7 @@ export default function HomePage() {
     <>
       {/* 00 // Hero */}
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
-        <BlueprintGround />
+        <BlueprintGround flashes />
         <div className="shell relative grid gap-12 pt-28 pb-12 md:pt-36 lg:grid-cols-12 lg:gap-6 lg:pb-16 xl:pt-40">
           <div className="@container flex flex-col justify-center lg:col-span-6 xl:col-span-6">
             <p className="text-label">
