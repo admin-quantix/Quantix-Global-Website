@@ -10,11 +10,11 @@ export const company = {
   shortName: "Quantix",
   tagline: "Driving Innovation",
   summary: "Custom software, IT consulting and cloud services.",
+  /** SEO/social description, llms.txt summary and the home hero paragraph (app/page.tsx). */
   description:
-    "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from our base in Ho Chi Minh City.",
-  /** The home hero paragraph: the description with the city shortened. SEO and llms.txt keep the full name. */
-  heroLead:
-    "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from our base in HCM.",
+    "Driving innovation from our base in Ho Chi Minh City, Quantix partners with businesses worldwide. We build custom software, guide IT strategy, and manage cloud infrastructure.",
+  /** Opening words of the description, shown in white in the home hero paragraph. */
+  heroLeadHighlight: "Driving innovation",
   email: "admin+enquiries@quantix.global",
   phone: "+84 03777 40419",
   // Dialled in international form, so the leading 0 of the local number is dropped

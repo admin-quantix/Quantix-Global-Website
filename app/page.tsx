@@ -38,7 +38,16 @@ export default function HomePage() {
                 end to end<span className="headline-accent">.</span>
               </span>
             </h1>
-            <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">{company.heroLead}</p>
+            <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">
+              {company.description.startsWith(company.heroLeadHighlight) ? (
+                <>
+                  <span className="text-fg">{company.heroLeadHighlight}</span>
+                  {company.description.slice(company.heroLeadHighlight.length)}
+                </>
+              ) : (
+                company.description
+              )}
+            </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <PrimaryCta href="/contact">Start a project</PrimaryCta>
               <SecondaryCta href="/portfolio">See selected work</SecondaryCta>

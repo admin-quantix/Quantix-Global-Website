@@ -133,7 +133,7 @@ Rules: short declaratives, specific nouns, no "cutting-edge / unlock / elevate /
 | Location | Live | Proposed |
 |---|---|---|
 | Home H1 | Innovation Delivered | **Custom software, engineered end to end.** ("Driving Innovation", the motto, sits in the mono eyebrow and the home page title) |
-| Home sub | Transforming businesses through cutting-edge technology solutions… | Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from Ho Chi Minh City. |
+| Home sub | Transforming businesses through cutting-edge technology solutions… | Driving innovation from our base in Ho Chi Minh City, Quantix partners with businesses worldwide. We build custom software, guide IT strategy, and manage cloud infrastructure. |
 | Custom Software H1 | We Will Lead You Through The Amazing Digital World | **Web, mobile, desktop, and the systems that connect them.** |
 | IT Consulting H1 | Strategic Technology Guidance for Digital Transformation… | **Technology decisions, backed by analysis.** |
 | Cloud H1 | Scalable, secure, and cost-effective cloud solutions… | **Move to the cloud with minimal downtime.** |
