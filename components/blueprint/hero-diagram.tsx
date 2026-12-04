@@ -3,7 +3,7 @@ import { type Box, BlueprintLoop, type LoopSpec, trace } from "./blueprint-loop"
 import { Crosshairs, Label, Node, Wire } from "./svg-kit";
 
 /**
- * QX-01 "System overview": the layers Quantix works across, labelled with technologies from the
+ * QX-01 "Capability map": an illustration (not a client's architecture) of the layers Quantix works across, labelled with technologies from the
  * live site's service pages. The sheet plots itself once, then loops (`LOOP`, below): web, mobile and
  * desktop each send a request through the stack and get a reply.
  */
@@ -37,11 +37,13 @@ export function HeroDiagram({ className }: { className?: string }) {
       role="img"
       aria-labelledby="qx01-title qx01-desc"
     >
-      <title id="qx01-title">System overview drawing</title>
+      <title id="qx01-title">Capability map (illustration)</title>
       <desc id="qx01-desc">
-        A layered system: web, mobile and desktop clients connect through an integration and API layer to
-        services built with Node.js, Python, Go and Java, backed by PostgreSQL, MongoDB and Redis, running on
-        AWS, Azure and Google Cloud, with DevOps and security spanning every layer.
+        An illustration of the layers and technologies Quantix works across, not the architecture of a specific
+        system: web, mobile and desktop clients connect through an integration and API layer to services built
+        with Node.js, Python, Go and Java, backed by PostgreSQL, MongoDB and Redis, running on AWS, Azure and
+        Google Cloud, with DevOps and security spanning every layer. Each project&apos;s architecture is designed for
+        its own requirements.
       </desc>
 
       {/* Sheet frame + ruler */}
@@ -52,8 +54,8 @@ export function HeroDiagram({ className }: { className?: string }) {
         ))}
       </g>
       <Crosshairs w={W} h={H} />
-      <Label x={24} y={34} tone="muted">QX-01 · SYSTEM OVERVIEW</Label>
-      <Label x={W - 24} y={34} anchor="end">SCALE 1:1</Label>
+      <Label x={24} y={34} tone="muted">QX-01 · CAPABILITY MAP</Label>
+      <Label x={W - 24} y={34} anchor="end">NOT TO SCALE</Label>
 
       {/* The 2D drawing: hidden by default (the 3D scene draws here instead); shown only when the 3D fails or without JS. See hero-stage.tsx. */}
       <g data-hero-plot>
@@ -156,7 +158,7 @@ const LOOP: LoopSpec = {
   width: W,
   scan: { from: 44, to: 476 },
   taps: RAIL_TAPS.map((y) => ({ d: `M440 ${y} H464 M504 ${y} H520`, y })),
-  light: { x: 190, y: 30.5 }, // just after "QX-01 · SYSTEM OVERVIEW" (which ends at x ≈ 180)
+  light: { x: 183, y: 30.5 }, // just after "QX-01 · CAPABILITY MAP" (which ends at x ≈ 173)
   routes: [
     {
       at: 1600,

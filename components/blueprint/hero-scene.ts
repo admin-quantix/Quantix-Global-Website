@@ -28,7 +28,7 @@ import {
 } from "three";
 
 /**
- * QX-01 in 3D: the system-overview drawing (hero-diagram.tsx) as an exploded isometric stack.
+ * QX-01 in 3D: the capability-map drawing (hero-diagram.tsx) as an exploded isometric stack.
  * Five translucent plates (clients → integration → services → data → cloud) carry wireframe nodes,
  * with DevOps and security rails running up the side. The stack assembles on first show; then
  * web, mobile and desktop each send a request down their lane (brand red) and get a reply back

@@ -47,6 +47,10 @@ export default function HomePage() {
             <HeroStage>
               <HeroDiagram className="h-auto w-full" />
             </HeroStage>
+            <p className="text-meta mt-3 text-fg-subtle">
+              Illustrative: the layers and tools we work with. Each project&apos;s architecture is designed for its own
+              requirements.
+            </p>
           </div>
         </div>
         <div className="shell relative pb-16 md:pb-24">
