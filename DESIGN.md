@@ -60,7 +60,7 @@ Primary nav: `Services ▾ · Tech Stack · Portfolio · Innovation · About · 
 |---|---|
 | Name | Quantix Global ("Quantix") |
 | Address | 87A Ham Nghi, Saigon Ward, Ho Chi Minh City, Vietnam |
-| Phone | +84 03777 40419 (dials +84377740419) |
+| Phone | +84 377 740 419 (local 03777 40419; dials +84377740419) |
 | Email | admin+enquiries@quantix.global |
 | Hours | Mon–Fri 9:00 AM – 6:00 PM · Sat–Sun closed |
 | Response promise | "We'll respond within 24 hours during business days" |

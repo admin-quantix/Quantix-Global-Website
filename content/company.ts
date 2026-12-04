@@ -16,8 +16,8 @@ export const company = {
   /** Opening words of the description, shown in white in the home hero paragraph. */
   heroLeadHighlight: "Driving innovation",
   email: "admin+enquiries@quantix.global",
-  phone: "+84 03777 40419",
-  // Dialled in international form, so the leading 0 of the local number is dropped
+  // International form: the local number 03777 40419 without its leading 0
+  phone: "+84 377 740 419",
   phoneHref: "tel:+84377740419",
   address: {
     street: "87A Ham Nghi",
