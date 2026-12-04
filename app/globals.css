@@ -365,6 +365,12 @@
   .glow-on-hover[data-variant="outline"]:hover {
     --glow-fill: var(--q-surface-2);
   }
+  .glow-on-hover[data-variant="accent"] {
+    --glow-fill: var(--q-bg);
+  }
+  .glow-on-hover[data-variant="accent"]:hover {
+    --glow-fill: var(--q-surface-2);
+  }
   .glow-on-hover[data-variant="secondary"] {
     --glow-fill: var(--q-surface-2);
   }

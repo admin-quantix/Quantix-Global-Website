@@ -8,7 +8,7 @@ import { PageHero, PageHeroFallback } from "@/components/site/page-hero";
 import { CaseView } from "@/components/work/case-view";
 import { caseStudies, getCaseStudy } from "@/content/case-studies";
 import { company, SITE_URL } from "@/content/company";
-import { jsonLd, pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return caseStudies.map((c) => ({ slug: c.slug }));
@@ -39,16 +39,22 @@ async function CaseStudyContent({ params }: { params: PageProps<"/portfolio/[slu
   const prev = caseStudies[(i - 1 + caseStudies.length) % caseStudies.length];
   const next = caseStudies[(i + 1) % caseStudies.length];
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    name: study.title,
-    about: study.category,
-    description: study.summary,
-    url: `${SITE_URL}/portfolio/${study.slug}`,
-    creator: { "@id": `${SITE_URL}/#organization`, name: company.name },
-    keywords: study.stack.map((t) => t.name).join(", "),
-  };
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "CreativeWork",
+      name: study.title,
+      about: study.category,
+      description: study.summary,
+      url: `${SITE_URL}/portfolio/${study.slug}`,
+      creator: { "@id": `${SITE_URL}/#organization`, name: company.name },
+      keywords: study.stack.map((t) => t.name).join(", "),
+    },
+    breadcrumbJsonLd([
+      { name: "Portfolio", path: "/portfolio/" },
+      { name: study.title, path: `/portfolio/${study.slug}/` },
+    ]),
+  ];
 
   return (
     <>

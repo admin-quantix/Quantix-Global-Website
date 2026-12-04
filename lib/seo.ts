@@ -57,8 +57,34 @@ export const organizationJsonLd = {
       closes: "18:00",
     },
   ],
+  contactPoint: [
+    {
+      "@type": "ContactPoint",
+      contactType: "sales",
+      email: company.email,
+      telephone: company.phoneHref.replace("tel:", ""),
+      areaServed: "Worldwide",
+      availableLanguage: ["English", "Vietnamese"],
+    },
+  ],
+  sameAs: [company.youtubeUrl],
   knowsAbout: ["Custom software development", "IT consulting", "Cloud services", "Cloud migration", "DevOps", "Cybersecurity"],
 };
+
+/** BreadcrumbList for a page; `trail` excludes Home, which is added first. Paths use the exported trailing slash. */
+export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
+  const items = [{ name: "Home", path: "/" }, ...trail];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path}`,
+    })),
+  };
+}
 
 /** Serialize JSON-LD safely for a <script> tag. */
 export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });

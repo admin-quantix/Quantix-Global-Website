@@ -22,7 +22,8 @@ import {
   services,
   softwareStack,
 } from "@/content/services";
-import { pageMetadata } from "@/lib/seo";
+import { SITE_URL } from "@/content/company";
+import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
   return services.map((s) => ({ slug: s.slug }));
@@ -54,6 +55,31 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
 
   const i = services.indexOf(service);
   const next = services[(i + 1) % services.length];
+  const path = `/services/${service.slug}/`;
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: service.title,
+      description: service.lead,
+      url: `${SITE_URL}${path}`,
+      provider: { "@id": `${SITE_URL}/#organization` },
+      areaServed: "Worldwide",
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: service.offeringsLabel,
+        itemListElement: service.offerings.map((o) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: o.title, description: o.body },
+        })),
+      },
+    },
+    breadcrumbJsonLd([
+      { name: "Services", path: "/services/" },
+      { name: service.title, path },
+    ]),
+  ];
+
   let n = 1;
   const idx = () => String(++n).padStart(2, "0");
 
@@ -199,6 +225,7 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
       </section>
 
       <CtaBand title={service.cta.title} body={service.cta.body} label={service.cta.label} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
     </>
   );
 }
