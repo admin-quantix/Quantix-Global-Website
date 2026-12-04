@@ -26,15 +26,19 @@ export default function HomePage() {
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
         <BlueprintGround />
         <div className="shell relative grid gap-12 pt-28 pb-12 md:pt-36 lg:grid-cols-12 lg:gap-6 lg:pb-16 xl:pt-40">
-          <div className="flex flex-col justify-center lg:col-span-6 xl:col-span-6">
+          <div className="@container flex flex-col justify-center lg:col-span-6 xl:col-span-6">
             <p className="text-label">
               <span className="text-brand-hi">00</span>
               <span className="text-fg-subtle">{" // "}{company.name} · {company.tagline}</span>
             </p>
-            <h1 id="hero-title" className="mt-6 text-display">
-              Custom software, <span className="text-[#8c98b0]">engineered end to end.</span>
+            <h1 id="hero-title" className="hero-headline mt-6">
+              <span className="block font-bold">Custom software</span>{" "}
+              <span className="block font-light">engineered</span>{" "}
+              <span className="block font-light">
+                end to end<span className="hero-headline-dot">.</span>
+              </span>
             </h1>
-            <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">{company.description}</p>
+            <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">{company.heroLead}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <PrimaryCta href="/contact">Start a project</PrimaryCta>
               <SecondaryCta href="/portfolio">See selected work</SecondaryCta>

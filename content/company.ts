@@ -12,6 +12,9 @@ export const company = {
   summary: "Custom software, IT consulting and cloud services.",
   description:
     "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from our base in Ho Chi Minh City.",
+  /** The home hero paragraph: the description with the city shortened. SEO and llms.txt keep the full name. */
+  heroLead:
+    "Quantix builds custom software, advises on IT strategy and runs cloud infrastructure for businesses worldwide, from our base in HCM.",
   email: "admin@quantix.global",
   phone: "+84 03777 40419",
   // Dialled in international form, so the leading 0 of the local number is dropped
