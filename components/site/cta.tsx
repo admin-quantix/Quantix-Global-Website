@@ -8,7 +8,7 @@ import { SectionIndex } from "./section";
 
 export function PrimaryCta({ href, children, size = "lg" }: { href: string; children: React.ReactNode; size?: "lg" | "default" }) {
   return (
-    <Button asChild size={size}>
+    <Button asChild size={size} variant="accent">
       <Link href={href}>
         {children}
         <ArrowRight

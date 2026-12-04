@@ -16,6 +16,9 @@ const buttonVariants = cva(
           "glow-on-hover border-brand bg-brand text-white hover:border-[#d10f38] hover:bg-[#d10f38] active:bg-brand-press",
         outline:
           "glow-on-hover border-line-input bg-transparent text-fg hover:border-fg-subtle hover:bg-surface-2",
+        /** Page CTAs: the outline button's background with a brand-red border. Solid red is kept for Contact. */
+        accent:
+          "glow-on-hover border-brand bg-transparent text-fg hover:border-[#d10f38] hover:bg-surface-2",
         secondary: "glow-on-hover border-line bg-surface-2 text-fg hover:bg-surface-3",
         ghost: "glow-on-hover border-transparent text-fg-muted hover:bg-surface-2 hover:text-fg",
         destructive: "glow-on-hover border-transparent bg-destructive/15 text-destructive hover:bg-destructive/25",
