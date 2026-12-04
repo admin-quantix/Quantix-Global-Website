@@ -79,17 +79,17 @@ export function Footer() {
               <span>Made with</span>
               <span className="inline-flex items-center gap-1">
                 <ClaudeIcon className="size-3.5 shrink-0" />
-                Claude Code
+                Claude
               </span>
               <span>&amp;</span>
               <span className="inline-flex items-center gap-1">
                 <GeminiIcon className="size-3.5 shrink-0" />
-                Gemini Antigravity.
+                Gemini.
               </span>
               <span>Powered By</span>
               <span className="inline-flex items-center gap-1">
                 <AwsIcon className="size-4 shrink-0" />
-                AWS Amplify.
+                AWS.
               </span>
             </p>
             <a
