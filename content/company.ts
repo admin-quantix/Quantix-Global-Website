@@ -48,14 +48,15 @@ export const fullAddress = `${company.address.street}, ${company.address.localit
 
 /**
  * Headline stats. DESIGN.md D3: the live site shows two different sets; the approved default is the
- * Portfolio-page set below. (Home page set was 500+ / 99% / 24/7 / 10+.) The 24/7 is the managed
+ * Portfolio-page set below, except experience, which the owner set to 10+ years (2026-12). (Home page
+ * set was 500+ / 99% / 24/7 / 10+.) The 24/7 is the managed
  * cloud monitoring: people answer on business days (`hours`, `responsePromise`).
  */
 export const stats = [
   { value: 50, suffix: "+", label: "Projects completed" },
-  { value: 98, suffix: "%", label: "Client satisfaction" },
+  { value: 95, suffix: "%+", label: "Client satisfaction" },
   { display: "24/7", label: "Managed cloud monitoring" },
-  { value: 5, suffix: "+", label: "Years of experience" },
+  { value: 10, suffix: "+", label: "Years of experience" },
 ] as const satisfies ReadonlyArray<
   { value: number; suffix: string; label: string } | { display: string; label: string }
 >;

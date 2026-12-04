@@ -6,19 +6,21 @@ import { Suspense } from "react";
 import { CtaBand } from "@/components/site/cta";
 import { PageHero, PageHeroFallback } from "@/components/site/page-hero";
 import { CaseView } from "@/components/work/case-view";
-import { caseStudies, getCaseStudy } from "@/content/case-studies";
+import { allCaseSlugs, caseStudies, getCaseStudy } from "@/content/case-studies";
 import { company, SITE_URL } from "@/content/company";
 import { breadcrumbJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
-  return caseStudies.map((c) => ({ slug: c.slug }));
+  return allCaseSlugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/portfolio/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) return { title: "Page not found", robots: { index: false } };
-  return pageMetadata({ title: `${study.title} · Case study`, description: study.summary, path: `/portfolio/${slug}` });
+  const meta = pageMetadata({ title: `${study.title} · Case study`, description: study.summary, path: `/portfolio/${study.slug}` });
+  // An old slug's page only forwards to the current one: keep it out of search results.
+  return slug === study.slug ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
 /** params are read inside Suspense (see app/services/[slug]/page.tsx). */
@@ -34,6 +36,7 @@ async function CaseStudyContent({ params }: { params: PageProps<"/portfolio/[slu
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) notFound();
+  if (slug !== study.slug) return <MovedCase to={`/portfolio/${study.slug}/`} title={study.title} />;
 
   const i = caseStudies.indexOf(study);
   const prev = caseStudies[(i - 1 + caseStudies.length) % caseStudies.length];
@@ -88,6 +91,25 @@ async function CaseStudyContent({ params }: { params: PageProps<"/portfolio/[slu
 
       <CtaBand title="Ready to start your project?" />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+    </>
+  );
+}
+
+/** An old slug's URL (e.g. after a rename): forwards to the current page. Static export has no server
+ *  redirects, so this uses a meta refresh, with a plain link for anything that ignores it. */
+function MovedCase({ to, title }: { to: string; title: string }) {
+  return (
+    <>
+      <meta httpEquiv="refresh" content={`0; url=${to}`} />
+      <section className="shell pt-28 pb-20 md:pt-36">
+        <p className="text-body-lg text-fg-muted">
+          This case study has moved to{" "}
+          <Link href={to} className="text-fg underline underline-offset-4">
+            {title}
+          </Link>
+          .
+        </p>
+      </section>
     </>
   );
 }

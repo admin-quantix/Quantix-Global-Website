@@ -1,7 +1,8 @@
 import { caseStudies } from "@/content/case-studies";
 import { about, careers, company, fullAddress, SITE_URL } from "@/content/company";
-import { innovationProjects } from "@/content/innovation";
+import { innovationFocus, innovationProjects } from "@/content/innovation";
 import { services } from "@/content/services";
+import { techGroups } from "@/content/tech";
 
 /** Generated once at build time: the site is a static export (next.config.ts). */
 export const dynamic = "force-static";
@@ -18,7 +19,13 @@ function buildLlmsTxt() {
     "",
     `> ${company.description}`,
     "",
+    `Motto: ${company.tagline}.`,
+    "",
     about.lead,
+    "",
+    `- Vision: ${about.vision}`,
+    `- Mission: ${about.mission}`,
+    `- Values: ${about.values.map((v) => `${v.title}: ${v.body}`).join(" ")}`,
     "",
     `- Email: ${company.email}`,
     `- Phone: ${company.phone}`,
@@ -38,12 +45,26 @@ function buildLlmsTxt() {
     "",
     ...caseStudies.map(
       (c) =>
-        `- [${c.title}](${url(`/portfolio/${c.slug}/`)}): ${c.summary} Results: ${c.results.map((r) => `${r.value} ${r.label.toLowerCase()}`).join(", ")}.`
+        `- [${c.title}](${url(`/portfolio/${c.slug}/`)}) (${c.category}): ${c.summary} Stack: ${c.stack.map((t) => t.name).join(", ")}.${c.results.length ? ` Results: ${c.results.map((r) => `${r.value} ${r.label.toLowerCase()}`).join(", ")}.` : ""}`
     ),
+    "",
+    "## Tech stack",
+    "",
+    ...techGroups.map((g) => `- ${g.title}: ${g.items.map((t) => `${t.name} (${t.role})`).join(", ")}`),
     "",
     "## Innovation Lab",
     "",
     ...innovationProjects.map((p) => `- ${p.title} (${p.status}): ${p.body}`),
+    "",
+    "Trends we track:",
+    "",
+    ...innovationFocus.map((f) => `- ${f.title}: ${f.body}`),
+    "",
+    "## Careers",
+    "",
+    careers.lead,
+    "",
+    ...careers.benefits.map((b) => `- ${b.title}: ${b.body}`),
     "",
     "## Pages",
     "",

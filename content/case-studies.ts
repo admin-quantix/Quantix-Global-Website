@@ -18,6 +18,8 @@ export const layerLabels: Record<Layer, string> = {
 
 export type CaseStudy = {
   slug: string;
+  /** Earlier slugs: ?case= links with them still open this study, and their old pages forward here. */
+  previousSlugs?: string[];
   category: string;
   title: string;
   summary: string;
@@ -44,9 +46,10 @@ export const caseStudies: CaseStudy[] = [
     ],
   },
   {
-    slug: "fintech-security-platform",
-    category: "Blockchain & Security",
-    title: "Fintech Security Platform",
+    slug: "accounts-fintech-platform",
+    previousSlugs: ["fintech-security-platform"],
+    category: "Finance & Blockchain",
+    title: "Accounts and Fintech Platform",
     summary:
       "A secure, scalable financial platform with advanced encryption, fraud detection and blockchain integration.",
     stack: [
@@ -79,10 +82,14 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
-export const getCaseStudy = (slug: string) => caseStudies.find((c) => c.slug === slug);
+export const getCaseStudy = (slug: string) =>
+  caseStudies.find((c) => c.slug === slug || c.previousSlugs?.includes(slug));
+
+/** Current and previous slugs, for generateStaticParams (old URLs still get a page that forwards). */
+export const allCaseSlugs = caseStudies.flatMap((c) => [c.slug, ...(c.previousSlugs ?? [])]);
 
 export const featuredCaseSlugs = [
   "e-commerce-revolution",
-  "fintech-security-platform",
+  "accounts-fintech-platform",
   "fnb-analytics-suite",
 ];

@@ -46,7 +46,8 @@ export default function TechStackPage() {
             <ul className="cells overflow-hidden rounded-xl sm:grid-cols-2 lg:col-span-7 lg:grid-cols-4">
               {group.items.map((item, i) => (
                 <li key={item.name} data-spotlight className="flex">
-                  <Reveal className="flex min-h-40 w-full flex-col justify-between gap-6 p-6" delay={(i % 4) * 0.075}>
+                  {/* Top-aligned, so names line up across a row even when one role wraps to two lines. */}
+                  <Reveal className="flex min-h-40 w-full flex-col gap-6 p-6" delay={(i % 4) * 0.075}>
                     <span className="text-meta flex size-11 items-center justify-center rounded-md border border-line-strong bg-surface-1 font-medium text-fg">
                       {item.name.slice(0, 2).toUpperCase()}
                     </span>

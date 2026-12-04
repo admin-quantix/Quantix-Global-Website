@@ -1,4 +1,4 @@
-import { caseStudies, getCaseStudy } from "@/content/case-studies";
+import { allCaseSlugs, getCaseStudy } from "@/content/case-studies";
 import { ogContentType, ogSize, renderOg } from "@/lib/og";
 
 /** Generated once at build time: the site is a static export (next.config.ts). */
@@ -9,7 +9,7 @@ export const size = ogSize;
 export const contentType = ogContentType;
 
 export function generateStaticParams() {
-  return caseStudies.map((c) => ({ slug: c.slug }));
+  return allCaseSlugs.map((slug) => ({ slug }));
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

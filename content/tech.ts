@@ -15,10 +15,10 @@ export const techGroups = [
     key: "backend",
     title: "Backend",
     items: [
-      { name: "Node.js", role: "JavaScript runtime" },
-      { name: "Python", role: "AI & data science" },
       { name: "Go", role: "High performance" },
       { name: "Rust", role: "Systems programming" },
+      { name: "Node.js", role: "JavaScript runtime" },
+      { name: "Python", role: "AI & data science" },
     ],
   },
   {
