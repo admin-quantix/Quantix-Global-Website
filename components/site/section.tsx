@@ -1,3 +1,5 @@
+import { Reveal } from "@/components/motion/reveal";
+import { ScrollHeading } from "@/components/motion/scroll-heading";
 import { cn } from "@/lib/utils";
 
 /** `02 // CAPABILITIES`: the mono section index used throughout (DESIGN.md §4). */
@@ -68,14 +70,14 @@ export function Section({
         </div>
         <div className="min-w-0 xl:col-span-10">
           {(title || lead) && (
-            <header className="grid gap-6 lg:grid-cols-10 lg:items-end lg:gap-x-6">
+            <Reveal as="header" className="grid gap-6 lg:grid-cols-10 lg:items-end lg:gap-x-6">
               {title && (
-                <h2 id={headingId} className="text-h2 lg:col-span-6">
+                <ScrollHeading id={headingId} className="text-h2 lg:col-span-6">
                   {title}
-                </h2>
+                </ScrollHeading>
               )}
               {lead && <p className="max-w-[60ch] text-body text-fg-muted lg:col-span-4">{lead}</p>}
-            </header>
+            </Reveal>
           )}
           {children && <div className={cn((title || lead) && "mt-12 md:mt-16")}>{children}</div>}
         </div>

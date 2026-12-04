@@ -1,6 +1,8 @@
+import type { CSSProperties } from "react";
+
 /**
  * Primitive SVG parts for blueprint drawings. Server-safe (no hooks). Drawing animation is pure CSS
- * (`.bp-draw` + pathLength=1) so diagrams cost no JavaScript; reduced motion disables it.
+ * (`.bp-draw` / `.bp-node-rect` + pathLength=1) so diagrams cost no JavaScript; reduced motion disables it.
  */
 
 type Delay = { delay?: number };
@@ -30,7 +32,7 @@ export function Node({
   const tx = align === "middle" ? x + w / 2 : x + 12;
   const hasSub = Boolean(sub);
   return (
-    <g className="bp-fade" style={delayStyle(delay)}>
+    <g>
       <rect
         x={x}
         y={y}
@@ -38,8 +40,8 @@ export function Node({
         height={h}
         rx={3}
         pathLength={1}
-        className="bp-draw"
-        style={delayStyle(delay)}
+        className="bp-node-rect"
+        style={{ "--bp-d": `${delay}ms` } as CSSProperties}
         fill={active ? "var(--q-navy)" : "var(--q-surface-1)"}
         stroke={active ? "var(--q-brand-hi)" : "var(--q-blueprint)"}
         strokeOpacity={active ? 1 : 0.6}
@@ -50,7 +52,8 @@ export function Node({
           x={tx}
           y={hasSub ? y + h / 2 - 3 : y + h / 2 + 4}
           textAnchor={align}
-          className="font-mono"
+          className="bp-fade font-mono"
+          style={delayStyle(delay + 200)}
           fontSize={11}
           fontWeight={500}
           letterSpacing="0.06em"
@@ -64,7 +67,8 @@ export function Node({
           x={tx}
           y={y + h / 2 + 12}
           textAnchor={align}
-          className="font-mono"
+          className="bp-fade font-mono"
+          style={delayStyle(delay + 260)}
           fontSize={9.5}
           fill="var(--q-fg-subtle)"
         >

@@ -64,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <noscript>
           <style>
             {"[style*=\"opacity:0\"]{opacity:1!important;transform:none!important}" +
+              "[data-bp-plot=\"pending\"] *{animation:none!important}" +
               "[data-hero-plot]{display:inline!important}.hero-loading{display:none}"}
           </style>
         </noscript>

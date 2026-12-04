@@ -21,7 +21,7 @@ export function FeatureGrid({
     <ul className={cn("cells overflow-hidden rounded-xl", cols, className)}>
       {items.map((item, i) => (
         <li key={item.title} data-spotlight className="flex">
-          <Reveal className="flex w-full flex-col p-6 md:p-8" delay={(i % columns) * 0.05}>
+          <Reveal className="flex w-full flex-col p-6 md:p-8" delay={(i % columns) * 0.085}>
             <div className="flex items-center justify-between gap-4">
               {item.icon ? (
                 <item.icon aria-hidden strokeWidth={1.5} className="size-6 text-fg-muted" />

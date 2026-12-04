@@ -1,4 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
+import { CountUpText } from "@/components/motion/count-up";
+import { Reveal } from "@/components/motion/reveal";
 import type { CaseStudy } from "@/content/case-studies";
 import { cn } from "@/lib/utils";
 import { CaseLink } from "./case-link";
@@ -12,8 +14,10 @@ import { CaseLink } from "./case-link";
 export function CaseCard({ study, index, className }: { study: CaseStudy; index: number; className?: string }) {
   const lead = study.results[0];
   return (
-    <article
-      data-spotlight
+    <Reveal
+      as="article"
+      spotlight
+      delay={(index % 3) * 0.09}
       className={cn("group relative row-span-5 grid grid-rows-subgrid gap-y-0 p-6 md:p-8", className)}
     >
       <div className="flex items-start justify-between gap-4">
@@ -27,7 +31,9 @@ export function CaseCard({ study, index, className }: { study: CaseStudy; index:
         />
       </div>
       <div className="pt-10">
-        <p className="text-metric text-fg">{lead.value}</p>
+        <p className="text-metric text-fg">
+          <CountUpText value={lead.value} delay={(index % 3) * 90} />
+        </p>
         <p className="mt-2 text-body-sm text-fg-muted">{lead.label}</p>
       </div>
       <h3 className="pt-10 text-h3">
@@ -46,6 +52,6 @@ export function CaseCard({ study, index, className }: { study: CaseStudy; index:
           </li>
         ))}
       </ul>
-    </article>
+    </Reveal>
   );
 }

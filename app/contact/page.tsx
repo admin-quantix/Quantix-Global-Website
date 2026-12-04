@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
+import { Reveal } from "@/components/motion/reveal";
 import { SectionIndex } from "@/components/site/section";
 import { company, fullAddress } from "@/content/company";
 import { pageMetadata } from "@/lib/seo";
@@ -32,8 +33,8 @@ export default function ContactPage() {
           {[
             { icon: Mail, label: "Email", value: company.email, href: `mailto:${company.email}` },
             { icon: Phone, label: "Phone", value: company.phone, href: company.phoneHref },
-          ].map((row) => (
-            <div key={row.label} className={rowClass}>
+          ].map((row, idx) => (
+            <Reveal key={row.label} spotlight delay={idx * 0.075} className={rowClass}>
               <dt className={termClass}>
                 <row.icon aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
                 {row.label}
@@ -43,9 +44,9 @@ export default function ContactPage() {
                   {row.value}
                 </a>
               </dd>
-            </div>
+            </Reveal>
           ))}
-          <div className={rowClass}>
+          <Reveal spotlight delay={0.15} className={rowClass}>
             <dt className={termClass}>
               <MapPin aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
               Office
@@ -67,8 +68,8 @@ export default function ContactPage() {
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             </dd>
-          </div>
-          <div className={rowClass}>
+          </Reveal>
+          <Reveal spotlight delay={0.225} className={rowClass}>
             <dt className={termClass}>
               <Clock aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
               Business hours
@@ -81,7 +82,7 @@ export default function ContactPage() {
                 </p>
               ))}
             </dd>
-          </div>
+          </Reveal>
         </dl>
 
         <div className="mt-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">

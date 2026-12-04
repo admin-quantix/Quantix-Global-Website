@@ -1,12 +1,12 @@
 "use client";
 
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { AnimatePresence, LayoutGroup, m } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { easeQuint } from "@/components/motion/motion-provider";
 import { Button } from "@/components/ui/button";
-import { Magnetic } from "@/components/motion/magnetic";
 import { nav } from "@/content/company";
 import { services } from "@/content/services";
 import { cn } from "@/lib/utils";
@@ -103,10 +103,11 @@ function ServicesMenu({ active }: { active: boolean }) {
         {open && (
           <m.div
             id="services-menu"
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0, y: -6, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.985 }}
+            transition={{ duration: 0.18, ease: easeQuint }}
+            style={{ transformOrigin: "top left" }}
             className="absolute top-full left-0 w-[560px] pt-[15px]"
           >
             <ul className="cells grid-cols-2 overflow-hidden rounded-b-xl bg-surface-1">
@@ -158,6 +159,8 @@ export function Header() {
 /** Pure view; also used as the Suspense fallback with an empty pathname. */
 export function HeaderView({ pathname }: { pathname: string }) {
   const [scrolled, setScrolled] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scrollScale = useSpring(scrollYProgress, { stiffness: 320, damping: 38, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -172,14 +175,24 @@ export function HeaderView({ pathname }: { pathname: string }) {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color] duration-300",
-        scrolled
-          ? "border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70"
-          : "border-transparent bg-transparent"
-      )}
-    >
+    <header className="fixed inset-x-0 top-0 z-40">
+      {/* Separate frosted glass layer so backdrop-filter fades smoothly instead of popping at 8px. */}
+      <div
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 -z-10 border-b border-line bg-bg/85 backdrop-blur-md transition-opacity duration-300 ease-quint supports-[backdrop-filter]:bg-bg/70",
+          scrolled ? "opacity-100" : "opacity-0"
+        )}
+      />
+      {/* 1px blueprint scroll progress hairline */}
+      <m.div
+        aria-hidden
+        style={{ scaleX: scrollScale }}
+        className={cn(
+          "pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-brand-hi/80 transition-opacity duration-300",
+          scrolled ? "opacity-100" : "opacity-0"
+        )}
+      />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:text-white"
@@ -217,18 +230,16 @@ export function HeaderView({ pathname }: { pathname: string }) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Magnetic className="hidden sm:inline-flex">
-            <Button asChild size="sm" className="pr-3">
-              <Link href="/contact">
-                Contact
-                <ArrowRight
-                  aria-hidden
-                  strokeWidth={1.5}
-                  className="transition-transform duration-200 group-hover/button:translate-x-0.5"
-                />
-              </Link>
-            </Button>
-          </Magnetic>
+          <Button asChild size="sm" className="hidden pr-3 sm:inline-flex">
+            <Link href="/contact">
+              Contact
+              <ArrowRight
+                aria-hidden
+                strokeWidth={1.5}
+                className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+              />
+            </Link>
+          </Button>
           <MobileNav pathname={pathname} />
         </div>
       </div>

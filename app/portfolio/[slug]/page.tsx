@@ -68,13 +68,13 @@ async function CaseStudyContent({ params }: { params: PageProps<"/portfolio/[slu
       <nav aria-label="More case studies" className="grid border-t border-line sm:grid-cols-2">
         <Link href={`/portfolio/${prev.slug}`} className="group flex flex-col gap-2 border-b border-line px-4 py-8 transition-colors hover:bg-surface-1 sm:border-r sm:border-b-0 md:px-8">
           <span className="text-label flex items-center gap-1.5 text-fg-subtle">
-            <ArrowLeft aria-hidden strokeWidth={1.5} className="size-3.5" /> Previous
+            <ArrowLeft aria-hidden strokeWidth={1.5} className="size-3.5 transition-transform group-hover:-translate-x-0.5" /> Previous
           </span>
           <span className="text-h3">{prev.title}</span>
         </Link>
         <Link href={`/portfolio/${next.slug}`} className="group flex flex-col items-end gap-2 px-4 py-8 text-right transition-colors hover:bg-surface-1 md:px-8">
           <span className="text-label flex items-center gap-1.5 text-fg-subtle">
-            Next <ArrowRight aria-hidden strokeWidth={1.5} className="size-3.5" />
+            Next <ArrowRight aria-hidden strokeWidth={1.5} className="size-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
           <span className="text-h3">{next.title}</span>
         </Link>

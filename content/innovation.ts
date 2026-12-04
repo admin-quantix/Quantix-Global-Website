@@ -6,11 +6,11 @@
 export const innovationProjects = [
   {
     code: "LAB-01",
-    status: "Prototype",
+    status: "Production",
     title: "AI-Powered Code Generation",
     body: "Autonomous coding assistants that can generate, test and deploy production-ready applications.",
-    impactLabel: "Target impact",
-    impact: "Up to 10x faster development",
+    impactLabel: "Impact",
+    impact: "Up to 5x faster development",
   },
   {
     code: "LAB-02",
@@ -19,6 +19,14 @@ export const innovationProjects = [
     body: "AI agents for F&B systems that read POS, inventory and delivery data across every outlet, answer questions in plain language and flag sales trends, stock risks and waste early.",
     impactLabel: "Target impact",
     impact: "Faster, data-led menu & stock decisions",
+  },
+  {
+    code: "LAB-03",
+    status: "Beta testing",
+    title: "AI Agent Development Workflow",
+    body: "AI agents in active use for Business Analysts, Project Managers and Solution Architects to assist our staff with their daily tasks.",
+    impactLabel: "Target impact",
+    impact: "Streamlined daily workflows across BA, PM & architecture",
   },
 ] as const;
 

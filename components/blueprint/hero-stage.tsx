@@ -1,6 +1,9 @@
 "use client";
 
+import { m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { easeQuint } from "@/components/motion/motion-provider";
+import { cn } from "@/lib/utils";
 import type { HeroScene } from "./hero-scene";
 
 /**
@@ -44,7 +47,10 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>("loading");
   const [zoom, setZoom] = useState(1);
+  const [orbited, setOrbited] = useState(false);
+  const [hasDragged, setHasDragged] = useState(false);
   const sceneRef = useRef<HeroScene | undefined>(undefined);
+  const modified = orbited || Math.abs(zoom - 1) > 0.001;
 
   useEffect(() => {
     const mode = new URLSearchParams(location.search).get("hero3d");
@@ -76,6 +82,12 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
             window.clearTimeout(timer);
             if (!cancelled) setStage("3d");
           },
+          onInteract: () => {
+            if (!cancelled) {
+              setOrbited(true);
+              setHasDragged(true);
+            }
+          },
           onLost: fallBack,
         });
         sceneRef.current = scene;
@@ -98,15 +110,33 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
       {/* The sheet's drawing area: y 44…476 of the 560-unit viewBox. */}
       <div ref={host} aria-hidden className="pointer-events-none absolute inset-x-0 top-[7.857%] h-[77.143%]">
         {stage === "loading" && (
-          <p className="text-label absolute inset-0 flex items-center justify-center text-fg-subtle">
-            <span className="hero-loading">Rendering model…</span>
-          </p>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <svg viewBox="0 0 320 220" className="w-3/4 max-w-[300px] opacity-35" fill="none">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <polygon
+                  key={i}
+                  points={`160,${26 + i * 28} 276,${62 + i * 28} 160,${98 + i * 28} 44,${62 + i * 28}`}
+                  stroke="var(--q-blueprint)"
+                  strokeWidth={0.75}
+                  strokeDasharray="3 4"
+                />
+              ))}
+            </svg>
+            <p className="text-label absolute text-fg-subtle">
+              <span className="hero-loading">Rendering model…</span>
+            </p>
+          </div>
         )}
       </div>
       {/* Outside the aria-hidden host so the slider stays reachable by keyboard and screen readers.
           Sits at the bottom-left of the drawing area. */}
       {stage === "3d" && (
-        <div className="text-label absolute bottom-[15%] left-0 mb-2 ml-3 flex items-center gap-3 text-fg-subtle">
+        <m.div
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: easeQuint }}
+          className="text-label absolute bottom-[15%] left-0 mb-2 ml-3 flex items-center gap-3 text-fg-subtle"
+        >
           <label htmlFor="hero-zoom">Zoom</label>
           <input
             id="hero-zoom"
@@ -127,14 +157,26 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => {
               setZoom(1);
+              setOrbited(false);
               sceneRef.current?.resetView();
             }}
-            className="rounded-sm px-1 hover:text-fg"
+            className={cn(
+              "rounded-sm px-1.5 py-0.5 transition-colors",
+              modified ? "text-brand-hi hover:text-fg" : "text-fg-subtle/70 hover:text-fg",
+            )}
           >
             Reset
           </button>
-          <span aria-hidden className="hidden sm:inline">· Drag to rotate</span>
-        </div>
+          <span
+            aria-hidden
+            className={cn(
+              "hidden transition-opacity duration-500 sm:inline",
+              hasDragged ? "opacity-0" : "opacity-100",
+            )}
+          >
+            · Drag to rotate
+          </span>
+        </m.div>
       )}
     </div>
   );

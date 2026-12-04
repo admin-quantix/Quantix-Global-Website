@@ -1,4 +1,5 @@
 import { FlaskConical } from "lucide-react";
+import { Reveal } from "@/components/motion/reveal";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
 import { PageHero } from "@/components/site/page-hero";
@@ -34,23 +35,25 @@ export default function InnovationPage() {
         title="Current innovation projects."
         lead="Where each project stands today."
       >
-        <ul className="cells overflow-hidden rounded-xl md:grid-cols-2">
-          {innovationProjects.map((p) => (
-            <li key={p.code} data-spotlight className="flex flex-col p-6 md:p-10">
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-label text-fg-subtle">{p.code}</span>
-                <span className="text-label inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-fg-muted">
-                  <span aria-hidden className="bp-pulse size-1.5 rounded-full bg-brand-hi" />
-                  {p.status}
-                </span>
-              </div>
-              <FlaskConical aria-hidden strokeWidth={1.5} className="mt-10 size-7 text-fg-muted" />
-              <h3 className="mt-6 text-h3">{p.title}</h3>
-              <p className="mt-3 max-w-[48ch] text-body text-fg-muted">{p.body}</p>
-              <dl className="mt-10 border-t border-line pt-6">
-                <dt className="text-label text-fg-subtle">{p.impactLabel}</dt>
-                <dd className="mt-2 text-h4 text-fg">{p.impact}</dd>
-              </dl>
+        <ul className="cells overflow-hidden rounded-xl lg:grid-cols-3">
+          {innovationProjects.map((p, i) => (
+            <li key={p.code} data-spotlight className="flex">
+              <Reveal className="flex w-full flex-col p-6 md:p-8" delay={i * 0.09}>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-label text-fg-subtle">{p.code}</span>
+                  <span className="text-label inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1 text-fg-muted">
+                    <span aria-hidden className="bp-pulse size-1.5 rounded-full bg-brand-hi" />
+                    {p.status}
+                  </span>
+                </div>
+                <FlaskConical aria-hidden strokeWidth={1.5} className="mt-10 size-7 text-fg-muted" />
+                <h3 className="mt-6 text-h3">{p.title}</h3>
+                <p className="mt-3 max-w-[48ch] flex-1 text-body text-fg-muted">{p.body}</p>
+                <dl className="mt-10 border-t border-line pt-6">
+                  <dt className="text-label text-fg-subtle">{p.impactLabel}</dt>
+                  <dd className="mt-2 text-h4 text-fg">{p.impact}</dd>
+                </dl>
+              </Reveal>
             </li>
           ))}
         </ul>

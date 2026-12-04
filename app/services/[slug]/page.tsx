@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ServiceDiagram } from "@/components/blueprint/service-diagram";
+import { CountUp } from "@/components/motion/count-up";
+import { Reveal } from "@/components/motion/reveal";
 import { ProcessTimeline } from "@/components/process/process-timeline";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
@@ -98,18 +100,20 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
           lead="The technologies we use to build modern applications."
         >
           <dl className="cells overflow-hidden rounded-xl sm:grid-cols-2 lg:grid-cols-4">
-            {softwareStack.map((g) => (
-              <div key={g.group} className="p-6 md:p-8">
-                <dt className="text-label text-fg-subtle">{g.group}</dt>
-                <dd className="mt-5">
-                  <ul className="grid gap-2.5">
-                    {g.items.map((item) => (
-                      <li key={item} className="text-meta text-fg">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
+            {softwareStack.map((g, idx) => (
+              <div key={g.group} data-spotlight className="flex">
+                <Reveal className="w-full p-6 md:p-8" delay={idx * 0.075}>
+                  <dt className="text-label text-fg-subtle">{g.group}</dt>
+                  <dd className="mt-5">
+                    <ul className="grid gap-2.5">
+                      {g.items.map((item) => (
+                        <li key={item} className="text-meta text-fg">
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </Reveal>
               </div>
             ))}
           </dl>
@@ -159,10 +163,14 @@ async function ServiceContent({ params }: { params: PageProps<"/services/[slug]"
             surface
           >
             <dl className="cells overflow-hidden rounded-xl md:grid-cols-3">
-              {cloudFigures.map((f) => (
-                <div key={f.label} className="flex flex-col-reverse gap-3 p-6 md:p-8">
-                  <dt className="text-body-sm text-fg-muted">{f.label}</dt>
-                  <dd className="text-metric text-fg">{f.value}</dd>
+              {cloudFigures.map((f, idx) => (
+                <div key={f.label} data-spotlight className="flex">
+                  <Reveal className="flex w-full flex-col-reverse gap-3 p-6 md:p-8" delay={idx * 0.09}>
+                    <dt className="text-body-sm text-fg-muted">{f.label}</dt>
+                    <dd className="text-metric text-fg">
+                      <CountUp value={f.num} suffix={f.suffix} />
+                    </dd>
+                  </Reveal>
                 </div>
               ))}
             </dl>

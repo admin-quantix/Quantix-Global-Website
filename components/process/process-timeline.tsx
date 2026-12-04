@@ -1,30 +1,44 @@
 "use client";
 
-import { LayoutGroup, m, useMotionValueEvent, useScroll, useSpring } from "motion/react";
-import { useId, useRef, useState } from "react";
+import { AnimatePresence, LayoutGroup, m, useMotionValueEvent, useScroll, useSpring } from "motion/react";
+import { useEffect, useId, useRef, useState } from "react";
+import { easeQuint } from "@/components/motion/motion-provider";
 import { processes, type ProcessKey } from "@/content/processes";
 import { cn } from "@/lib/utils";
 
 /**
  * Engineering Process Timeline (DESIGN.md §6.2). Tabs switch between the four published processes.
- * Scrolling the section fills a red track and lights each station. The content is a plain <ol>, so it
- * reads fully without motion or JavaScript.
+ * Scrolling the section fills a red track and lights each station in sync with the smoothed beam.
+ * Visitors can also hover or click any station to inspect it directly.
  */
 export function ProcessTimeline({ initial = "company" }: { initial?: ProcessKey }) {
   const [key, setKey] = useState<ProcessKey>(initial);
   const [lit, setLit] = useState(-1);
+  const [hovered, setHovered] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const process = processes.find((p) => p.key === key) ?? processes[0];
   const count = process.steps.length;
 
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start 85%", "end 55%"] });
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
+  const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start 85%", "end 52%"] });
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 34, restDelta: 0.001 });
 
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const next = Math.min(count - 1, Math.floor(v * count + 0.15));
+  const stepFor = (v: number, total: number) => (v <= 0.02 ? -1 : Math.min(total - 1, Math.floor(v * total + 0.12)));
+
+  // Drive station lighting from the spring-smoothed beam so nodes illuminate exactly as the line arrives.
+  useMotionValueEvent(progress, "change", (v) => {
+    const next = stepFor(v, count);
     if (next !== lit) setLit(next);
   });
+
+  // Re-sync lit stations immediately when switching between 3-step and 4-step tabs.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setLit(stepFor(progress.get(), count));
+      setHovered(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [count, key, progress]);
 
   const tabs = processes;
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -95,36 +109,62 @@ export function ProcessTimeline({ initial = "company" }: { initial?: ProcessKey 
           <m.div className="h-full w-full origin-top bg-brand-hi" style={{ scaleY: progress }} />
         </div>
 
-        <m.ol
-          key={key}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className={cn("relative grid gap-10 md:gap-6", count === 3 ? "md:grid-cols-3" : "md:grid-cols-4")}
-        >
-          {process.steps.map((step, i) => {
-            const on = i <= lit;
-            return (
-              <li key={step.title} className="relative grid grid-cols-[32px_1fr] gap-x-5 md:grid-cols-1 md:gap-y-6">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "text-meta relative z-10 flex size-8 items-center justify-center rounded-full border bg-bg transition-colors duration-300",
-                    on ? "border-brand-hi text-brand-hi" : "border-line-input text-fg-subtle"
-                  )}
+        <AnimatePresence mode="wait" initial={false}>
+          <m.ol
+            key={key}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: easeQuint }}
+            className={cn("relative grid gap-10 md:gap-6", count === 3 ? "md:grid-cols-3" : "md:grid-cols-4")}
+          >
+            {process.steps.map((step, i) => {
+              const on = i <= lit || (hovered !== null && i <= hovered);
+              const active = hovered === i;
+              return (
+                <m.li
+                  key={step.title}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.34, delay: i * 0.04, ease: easeQuint }}
+                  onMouseEnter={() => setHovered(i)}
+                  onMouseLeave={() => setHovered(null)}
+                  onClick={() => setHovered((prev) => (prev === i ? null : i))}
+                  className="group relative grid cursor-default grid-cols-[32px_1fr] gap-x-5 md:grid-cols-1 md:gap-y-6"
                 >
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="md:pr-6">
-                  <h3 className={cn("text-h4 transition-colors duration-300", on ? "text-fg" : "text-fg-muted")}>
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-body-sm text-fg-muted">{step.body}</p>
-                </div>
-              </li>
-            );
-          })}
-        </m.ol>
+                  <m.span
+                    aria-hidden
+                    animate={on ? { scale: [1, 1.1, 1] } : { scale: 1 }}
+                    transition={{ duration: 0.32, ease: easeQuint }}
+                    className={cn(
+                      "text-meta relative z-10 flex size-8 items-center justify-center rounded-full border bg-bg transition-[border-color,color,background-color] duration-300",
+                      on
+                        ? active
+                          ? "border-brand-hi bg-brand/15 text-brand-hi"
+                          : "border-brand-hi text-brand-hi"
+                        : "border-line-input text-fg-subtle"
+                    )}
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </m.span>
+                  <div className="md:pr-6">
+                    <h3 className={cn("text-h4 transition-colors duration-300", on ? "text-fg" : "text-fg-muted")}>
+                      {step.title}
+                    </h3>
+                    <p
+                      className={cn(
+                        "mt-2 text-body-sm transition-colors duration-300",
+                        active ? "text-fg" : "text-fg-muted"
+                      )}
+                    >
+                      {step.body}
+                    </p>
+                  </div>
+                </m.li>
+              );
+            })}
+          </m.ol>
+        </AnimatePresence>
       </div>
     </div>
   );

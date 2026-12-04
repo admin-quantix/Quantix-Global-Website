@@ -44,6 +44,16 @@ type Electron = {
   color: 0 | 1; // 0 blueprint, 1 brand
 };
 
+type Tick = {
+  x: number;
+  y: number;
+  age: number;
+  color: 0 | 1;
+};
+
+const TICK_LIFE = 0.32; // seconds a turn crosshair stays illuminated
+const TICK_ARM = 3.5; // px half-length of intersection crosshair
+
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
 const node = (k: number) => k * MODULE - 0.5;
@@ -91,6 +101,7 @@ export function ElectronField({ density = 1 }: { density?: number }) {
     let rows = 0;
     let dpr = 1;
     const electrons: Electron[] = [];
+    const ticks: Tick[] = [];
 
     let raf = 0;
     let last = 0;
@@ -140,7 +151,10 @@ export function ElectronField({ density = 1 }: { density?: number }) {
         if (sides.length) next = sides[0];
         else if (!canGo(straight)) next = [-e.dx, -e.dy];
       }
-      if (next !== straight) e.corners.push(e.x, e.y);
+      if (next !== straight) {
+        e.corners.push(e.x, e.y);
+        if (ticks.length < 24) ticks.push({ x: e.x, y: e.y, age: 0, color: e.color });
+      }
       e.dx = next[0];
       e.dy = next[1];
     }
@@ -233,6 +247,22 @@ export function ElectronField({ density = 1 }: { density?: number }) {
         const pad = SPRITE / 2 + 2;
         dirty.push(minX - pad, minY - pad, maxX - minX + 2 * pad, maxY - minY + 2 * pad);
       }
+
+      // Brief intersection crosshair ticks where an electron turned 90°.
+      for (const t of ticks) {
+        const alpha = Math.sin((t.age / TICK_LIFE) * Math.PI) * 0.52;
+        if (alpha <= 0.01) continue;
+        const [r, g, b] = palette[t.color];
+        ctx!.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        ctx!.beginPath();
+        ctx!.moveTo(t.x - TICK_ARM, t.y);
+        ctx!.lineTo(t.x + TICK_ARM, t.y);
+        ctx!.moveTo(t.x, t.y - TICK_ARM);
+        ctx!.lineTo(t.x, t.y + TICK_ARM);
+        ctx!.stroke();
+        const pad = TICK_ARM + 2;
+        dirty.push(t.x - pad, t.y - pad, pad * 2, pad * 2);
+      }
     }
 
     function resize(w: number, h: number) {
@@ -265,6 +295,10 @@ export function ElectronField({ density = 1 }: { density?: number }) {
       const dt = Math.min(0.05, (now - last) / 1000); // no jumps after a paused tab
       last = now;
       for (const e of electrons) step(e, dt);
+      for (let i = ticks.length - 1; i >= 0; i--) {
+        ticks[i].age += dt;
+        if (ticks[i].age >= TICK_LIFE) ticks.splice(i, 1);
+      }
       draw();
       raf = requestAnimationFrame(frame);
     }

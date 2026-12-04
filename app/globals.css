@@ -299,7 +299,8 @@
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     [data-spotlight]:hover::before,
-    [data-spotlight]:hover::after {
+    [data-spotlight]:hover::after,
+    .cells:hover > [data-spotlight]::before {
       opacity: 1;
     }
   }
@@ -316,6 +317,128 @@
   .link-underline:focus-visible {
     background-size: 100% 1px;
   }
+
+  /* Animated hover glow effect for UI buttons (components/ui/button.tsx). */
+  .glow-on-hover {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+  }
+  .glow-on-hover::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -2;
+    border-radius: inherit;
+    background: linear-gradient(45deg, #e0143c, #e8ecf4, #2d5bff, #e0143c, #e8ecf4, #2d5bff, #e0143c);
+    background-size: 400%;
+    filter: blur(3.5px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease-in-out;
+    animation: glowing 20s linear infinite;
+  }
+  .glow-on-hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--glow-fill, var(--q-bg));
+    pointer-events: none;
+    transition:
+      background-color 200ms var(--ease-quint),
+      opacity 200ms var(--ease-quint);
+  }
+  .glow-on-hover[data-variant="default"] {
+    --glow-fill: var(--q-brand);
+  }
+  .glow-on-hover[data-variant="default"]:hover {
+    --glow-fill: #d10f38;
+  }
+  .glow-on-hover[data-variant="default"]:active {
+    --glow-fill: var(--q-brand-press);
+  }
+  .glow-on-hover[data-variant="outline"] {
+    --glow-fill: var(--q-bg);
+  }
+  .glow-on-hover[data-variant="outline"]:hover {
+    --glow-fill: var(--q-surface-2);
+  }
+  .glow-on-hover[data-variant="secondary"] {
+    --glow-fill: var(--q-surface-2);
+  }
+  .glow-on-hover[data-variant="secondary"]:hover {
+    --glow-fill: var(--q-surface-3);
+  }
+  .glow-on-hover[data-variant="ghost"] {
+    --glow-fill: var(--q-surface-1);
+  }
+  .glow-on-hover[data-variant="ghost"]:hover {
+    --glow-fill: var(--q-surface-2);
+  }
+  .glow-on-hover[data-variant="destructive"] {
+    --glow-fill: rgb(245 80 106 / 0.15);
+  }
+  .glow-on-hover[data-variant="destructive"]:hover {
+    --glow-fill: rgb(245 80 106 / 0.25);
+  }
+  .glow-on-hover:hover::before,
+  .glow-on-hover:focus-visible::before {
+    opacity: 0.55;
+  }
+  .glow-on-hover:active::after {
+    opacity: 0.9;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glow-on-hover::before {
+      animation: none;
+    }
+  }
+  /* Scroll-synced white and light-grey sheen for display <h2> headings (components/motion/scroll-heading.tsx). */
+  .h2-scroll-sheen {
+    padding-bottom: 0.06em;
+    margin-bottom: -0.06em;
+    color: transparent;
+    background-image: linear-gradient(
+      108deg,
+      #6b7891 0%,
+      #6b7891 34%,
+      #c8d2e6 44%,
+      #ffffff 50%,
+      #c8d2e6 56%,
+      #6b7891 66%,
+      #6b7891 100%
+    );
+    background-size: 260% 100%;
+    background-position: 50% 0%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .h2-scroll-sheen::selection,
+  .h2-scroll-sheen *::selection {
+    -webkit-text-fill-color: #ffffff;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .h2-scroll-sheen {
+      color: var(--q-fg);
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}
+
+@keyframes glowing {
+  0% {
+    background-position: 0 0;
+  }
+  50% {
+    background-position: 400% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
 }
 
 /* ------------------------------------------------------------------------------------------------
@@ -327,6 +450,14 @@
   }
   to {
     stroke-dashoffset: 0;
+  }
+}
+@keyframes bp-fill {
+  from {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
   }
 }
 @keyframes bp-fade {
@@ -350,61 +481,103 @@
 .bp-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
-  animation: bp-draw 900ms var(--ease-quint) both;
+  animation: bp-draw 780ms var(--ease-quint) both;
+}
+.bp-node-rect {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation:
+    bp-draw 780ms var(--ease-quint) var(--bp-d, 0ms) both,
+    bp-fill 440ms var(--ease-quint) calc(var(--bp-d, 0ms) + 180ms) both;
 }
 .bp-fade {
-  animation: bp-fade 600ms var(--ease-quint) both;
+  animation: bp-fade 460ms var(--ease-quint) both;
 }
 .bp-pulse {
   animation: bp-pulse 2.4s ease-in-out infinite;
 }
 
+/* Below-the-fold blueprint diagrams pause their CSS plot until scrolled into view. */
+[data-bp-plot="pending"] :is(.bp-draw, .bp-node-rect, .bp-fade, .bp-pulse) {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bp-draw,
+  .bp-node-rect,
   .bp-fade,
   .bp-pulse {
     animation: none !important;
   }
-  .bp-draw {
+  .bp-draw,
+  .bp-node-rect {
     stroke-dasharray: none;
   }
 }
 
-/* Page transition (components/motion/page-transition.tsx): the page content blurs and fades out,
-   the route changes, then the new page sharpens in. The fixed header stays put. */
+/* Page transition (components/motion/page-transition.tsx): compositor-only opacity + micro-settle
+   with a 1px architectural hairline progress sweep across the top edge. The fixed header stays put. */
 :root[data-page-transition] :is(#main, #main ~ footer) {
-  will-change: filter, opacity;
+  will-change: transform, opacity;
 }
 :root[data-page-transition="out"] :is(#main, #main ~ footer),
 :root[data-page-transition="hidden"] :is(#main, #main ~ footer) {
-  filter: blur(14px);
   opacity: 0;
+  transform: translateY(-4px);
 }
 :root[data-page-transition="out"] :is(#main, #main ~ footer) {
   transition:
-    filter 280ms cubic-bezier(0.55, 0, 1, 0.45),
-    opacity 280ms cubic-bezier(0.55, 0, 1, 0.45);
+    opacity 160ms cubic-bezier(0.55, 0, 1, 0.45),
+    transform 160ms cubic-bezier(0.55, 0, 1, 0.45);
+}
+:root[data-page-transition="hidden"] :is(#main, #main ~ footer) {
+  transform: translateY(6px);
 }
 :root[data-page-transition="in"] :is(#main, #main ~ footer) {
+  opacity: 1;
+  transform: translateY(0);
   transition:
-    filter 480ms var(--ease-quint),
-    opacity 480ms var(--ease-quint);
+    opacity 340ms var(--ease-quint),
+    transform 340ms var(--ease-quint);
 }
 
-/* First-load reveal: the page content starts blurred and transparent and sharpens in. It is pure CSS,
-   so it plays from the first paint of the static HTML without waiting for JS. #main and the footer
-   live in the root layout and are never re-mounted, so it plays once per full load, not on client
-   navigations (those use the transition above). Fill mode is `backwards` so that once it ends it
-   no longer holds filter/opacity and the transition rules above can take over. */
+/* Top hairline sweep during route transitions */
+[data-page-progress] {
+  transform: scaleX(0);
+  transition:
+    transform 220ms var(--ease-quint),
+    opacity 180ms ease-out;
+}
+:root[data-page-transition="out"] [data-page-progress] {
+  opacity: 1;
+  transform: scaleX(0.42);
+  transition: transform 160ms var(--ease-quint), opacity 80ms ease-out;
+}
+:root[data-page-transition="hidden"] [data-page-progress] {
+  opacity: 1;
+  transform: scaleX(0.84);
+  transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root[data-page-transition="in"] [data-page-progress] {
+  opacity: 0;
+  transform: scaleX(1);
+  transition:
+    transform 200ms var(--ease-quint),
+    opacity 240ms ease-out 120ms;
+}
+
+/* First-load reveal: pure CSS compositor settle from first paint without blurring the full page.
+   Fill mode is `backwards` so once it ends it releases transform/opacity for sticky positioning
+   and client page transitions. */
 @keyframes page-reveal {
   from {
-    filter: blur(16px);
-    opacity: 0.05; /* not 0: Chrome doesn't count opacity-0 content as painted, which would hold LCP back until the reveal ends */
+    opacity: 0.05; /* keeps LCP immediate */
+    transform: translateY(6px);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   :is(#main, #main ~ footer) {
-    animation: page-reveal 720ms var(--ease-quint) 40ms backwards;
+    animation: page-reveal 520ms var(--ease-quint) 30ms backwards;
   }
 }
 
@@ -419,7 +592,7 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 900ms var(--ease-quint);
+  transition: opacity 380ms var(--ease-quint);
 }
 [data-hero-stage="3d"] [data-hero-canvas] {
   opacity: 1;

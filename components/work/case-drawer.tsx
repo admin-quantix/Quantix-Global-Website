@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Dialog } from "radix-ui";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { easeQuint } from "@/components/motion/motion-provider";
 import { Sheet, SheetContent, SheetDescription } from "@/components/ui/sheet";
 import { caseStudies, getCaseStudy, type CaseStudy } from "@/content/case-studies";
 import { company } from "@/content/company";
@@ -84,13 +86,15 @@ function CaseDrawer({
   next: CaseStudy;
   onClose: () => void;
 }) {
+  const [dir, setDir] = useState<1 | -1>(1);
   const href = caseHref(study.slug);
   /** Prev/next swap the drawer's case in place (replace, so Back still closes the drawer). */
-  const swap = (event: React.MouseEvent<HTMLAnchorElement>, slug: string) => {
+  const swap = (event: React.MouseEvent<HTMLAnchorElement>, slug: string, nextDir: 1 | -1) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
+    setDir(nextDir);
     window.history.replaceState(null, "", `?case=${encodeURIComponent(slug)}`);
-    event.currentTarget.closest("[data-slot=sheet-content]")?.scrollTo({ top: 0 });
+    event.currentTarget.closest("[data-slot=sheet-content]")?.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
@@ -109,19 +113,28 @@ function CaseDrawer({
           </p>
         </div>
 
-        <div className="px-6 pt-10 pb-12 md:px-10">
-          <p className="text-label text-fg-subtle">{study.category}</p>
-          <Dialog.Title className="mt-3 text-h1 text-fg">{study.title}</Dialog.Title>
-          <SheetDescription className="sr-only">{study.summary}</SheetDescription>
-          <div className="mt-12">
-            <CaseView study={study} compact />
-          </div>
-        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={study.slug}
+            initial={{ opacity: 0, x: dir * 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: dir * -12 }}
+            transition={{ duration: 0.22, ease: easeQuint }}
+            className="px-6 pt-10 pb-12 md:px-10"
+          >
+            <p className="text-label text-fg-subtle">{study.category}</p>
+            <Dialog.Title className="mt-3 text-h1 text-fg">{study.title}</Dialog.Title>
+            <SheetDescription className="sr-only">{study.summary}</SheetDescription>
+            <div className="mt-12">
+              <CaseView study={study} compact />
+            </div>
+          </m.div>
+        </AnimatePresence>
 
         <nav aria-label="More case studies" className="mt-auto grid grid-cols-2 border-t border-line">
           <a
             href={caseHref(prev.slug)}
-            onClick={(e) => swap(e, prev.slug)}
+            onClick={(e) => swap(e, prev.slug, -1)}
             data-no-transition
             className="group flex flex-col gap-1 border-r border-line px-6 py-5 transition-colors hover:bg-surface-2 md:px-10"
           >
@@ -133,7 +146,7 @@ function CaseDrawer({
           </a>
           <a
             href={caseHref(next.slug)}
-            onClick={(e) => swap(e, next.slug)}
+            onClick={(e) => swap(e, next.slug, 1)}
             data-no-transition
             className="group flex flex-col items-end gap-1 px-6 py-5 text-right transition-colors hover:bg-surface-2 md:px-10"
           >

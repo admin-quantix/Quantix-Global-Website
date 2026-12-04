@@ -16,8 +16,8 @@ import { useEffect, useRef } from "react";
  *   ?case= drawers), elements marked data-no-transition, and prefers-reduced-motion.
  */
 
-const OUT_MS = 280; // keep in step with globals.css
-const IN_MS = 480;
+const OUT_MS = 160; // keep in step with globals.css
+const IN_MS = 340;
 const MAX_WAIT_MS = 5000; // show the page anyway if the route never commits
 
 type Phase = "idle" | "out" | "hidden" | "in";
@@ -101,5 +101,11 @@ export function PageTransition() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fadeIn only reads refs
   }, [pathname]);
 
-  return null;
+  return (
+    <div
+      aria-hidden
+      data-page-progress
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-brand-hi opacity-0"
+    />
+  );
 }

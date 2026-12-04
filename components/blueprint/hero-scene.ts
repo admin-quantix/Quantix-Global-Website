@@ -143,11 +143,14 @@ export function mountHeroScene(
   {
     onReady,
     onLost,
+    onInteract,
     force = false,
     still = false,
   }: {
     onReady: () => void;
     onLost: () => void;
+    /** Called once the visitor orbits the model via drag. */
+    onInteract?: () => void;
     force?: boolean;
     /** Reduced motion: one assembled frame, no animation, re-rendered only on resize. */
     still?: boolean;
@@ -577,9 +580,13 @@ export function mountHeroScene(
   };
   if (!still) window.addEventListener("pointermove", onPointer, { passive: true });
 
-  // Drag to orbit the model, and the zoom slider. Targets are eased toward in the frame loop
-  // (applied at once in still mode, which renders one frame per change).
+  // Drag to orbit the model with gentle release inertia, plus the zoom slider. Targets are eased
+  // toward in the frame loop (applied at once in still mode, which renders one frame per change).
   const view = { yaw: 0, pitch: 0, zoom: 1, sYaw: 0, sPitch: 0, sZoom: 1 };
+  const vel = { yaw: 0, pitch: 0 };
+  let swayWeight = 1;
+  let lastDragEnd = -Infinity;
+  let interacted = false;
   let drag: { id: number; x: number; y: number } | null = null;
   const kick = () => {
     if (started && visible && !raf) {
@@ -590,21 +597,31 @@ export function mountHeroScene(
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0 || drag) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    vel.yaw = vel.pitch = 0;
     canvas.setPointerCapture(e.pointerId);
     canvas.dataset.dragging = "";
   };
   const onMove = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
-    view.yaw -= (e.clientX - drag.x) * 0.4;
+    const dyaw = -(e.clientX - drag.x) * 0.4;
+    const dpitch = (e.clientY - drag.y) * 0.25;
+    view.yaw += dyaw;
     // Base pitch is 27°: keep the camera between 5° and 80° above the plates.
-    view.pitch = Math.min(53, Math.max(-22, view.pitch + (e.clientY - drag.y) * 0.25));
+    view.pitch = Math.min(53, Math.max(-22, view.pitch + dpitch));
+    vel.yaw = vel.yaw * 0.4 + dyaw * 0.6;
+    vel.pitch = vel.pitch * 0.4 + dpitch * 0.6;
     drag.x = e.clientX;
     drag.y = e.clientY;
+    if (!interacted && (Math.abs(view.yaw) > 1.5 || Math.abs(view.pitch) > 1.5)) {
+      interacted = true;
+      onInteract?.();
+    }
     kick();
   };
   const onUp = (e: PointerEvent) => {
     if (!drag || e.pointerId !== drag.id) return;
     drag = null;
+    lastDragEnd = performance.now();
     delete canvas.dataset.dragging;
   };
   canvas.addEventListener("pointerdown", onDown);
@@ -628,7 +645,8 @@ export function mountHeroScene(
 
   const frame = (now: number) => {
     raf = 0;
-    const dt = Math.min(64, now - last);
+    if (!readySent) t0 = now; // start the assembly intro cleanly on the first visible frame
+    const dt = Math.min(64, Math.max(0, now - last));
     last = now;
     const t = still ? INTRO * 3 : now - t0; // still: fully assembled
 
@@ -644,14 +662,25 @@ export function mountHeroScene(
       obj.visible = lateK > 0;
     }
 
-    // Camera: slow sway, a little pointer parallax, plus the user's drag and zoom.
-    pointer.sx += (pointer.x - pointer.sx) * 0.05;
-    pointer.sy += (pointer.y - pointer.sy) * 0.05;
+    // Camera: frame-rate-independent pointer parallax, drag inertia, and calm sway that yields while orbiting.
+    const pEase = still ? 1 : 1 - Math.exp(-dt * 0.003);
+    pointer.sx += (pointer.x - pointer.sx) * pEase;
+    pointer.sy += (pointer.y - pointer.sy) * pEase;
+    if (!still && !drag && (Math.abs(vel.yaw) > 0.01 || Math.abs(vel.pitch) > 0.01)) {
+      const step = dt / 16.7;
+      view.yaw += vel.yaw * step;
+      view.pitch = Math.min(53, Math.max(-22, view.pitch + vel.pitch * step));
+      const damp = Math.exp(-dt * 0.0065);
+      vel.yaw *= damp;
+      vel.pitch *= damp;
+    }
+    const swayTarget = still || drag || now - lastDragEnd < 2200 ? 0 : 1;
+    swayWeight += (swayTarget - swayWeight) * (still ? 1 : 1 - Math.exp(-dt * 0.0025));
     const ease = still ? 1 : 1 - Math.pow(1 - 0.2, dt / 16.7);
     view.sYaw += (view.yaw - view.sYaw) * ease;
     view.sPitch += (view.pitch - view.sPitch) * ease;
     view.sZoom += (view.zoom - view.sZoom) * ease;
-    const sway = still ? 0 : 6 * Math.sin((t / 12000) * Math.PI * 2);
+    const sway = still ? 0 : 6 * swayWeight * Math.sin((t / 12000) * Math.PI * 2);
     const yaw = ((-20 + sway - pointer.sx * 6 + view.sYaw) * Math.PI) / 180;
     const pitch = ((27 + pointer.sy * 3 + view.sPitch) * Math.PI) / 180;
     const dist = distance / view.sZoom;
@@ -772,6 +801,8 @@ export function mountHeroScene(
     resetView() {
       view.yaw = view.pitch = 0;
       view.zoom = 1;
+      vel.yaw = vel.pitch = 0;
+      interacted = false;
       kick();
     },
     dispose() {

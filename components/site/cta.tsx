@@ -1,25 +1,23 @@
 import { ArrowRight, Mail } from "lucide-react";
 import Link from "next/link";
 import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
-import { Magnetic } from "@/components/motion/magnetic";
+import { ScrollHeading } from "@/components/motion/scroll-heading";
 import { Button } from "@/components/ui/button";
 import { company } from "@/content/company";
 import { SectionIndex } from "./section";
 
 export function PrimaryCta({ href, children, size = "lg" }: { href: string; children: React.ReactNode; size?: "lg" | "default" }) {
   return (
-    <Magnetic>
-      <Button asChild size={size}>
-        <Link href={href}>
-          {children}
-          <ArrowRight
-            aria-hidden
-            strokeWidth={1.5}
-            className="transition-transform duration-200 group-hover/button:translate-x-0.5"
-          />
-        </Link>
-      </Button>
-    </Magnetic>
+    <Button asChild size={size}>
+      <Link href={href}>
+        {children}
+        <ArrowRight
+          aria-hidden
+          strokeWidth={1.5}
+          className="transition-transform duration-200 group-hover/button:translate-x-0.5"
+        />
+      </Link>
+    </Button>
   );
 }
 
@@ -49,9 +47,9 @@ export function CtaBand({
       <div className="shell relative grid gap-10 py-20 md:py-28 lg:grid-cols-12 lg:items-end lg:gap-6">
         <div className="lg:col-span-7">
           <SectionIndex index={index} label="Next step" />
-          <h2 id="cta-title" className="mt-6 text-h1">
+          <ScrollHeading id="cta-title" className="mt-6 text-h1">
             {title}
-          </h2>
+          </ScrollHeading>
           <p className="mt-6 max-w-[52ch] text-body-lg text-fg-muted">{body}</p>
         </div>
         <div className="flex flex-col gap-6 lg:col-span-5 lg:items-end">

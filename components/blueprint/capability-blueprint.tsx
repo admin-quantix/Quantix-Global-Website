@@ -4,8 +4,10 @@ import { ArrowRight } from "lucide-react";
 import { AnimatePresence, LayoutGroup, m } from "motion/react";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { easeQuint } from "@/components/motion/motion-provider";
 import { services } from "@/content/services";
 import { cn } from "@/lib/utils";
+import { PlotTrigger } from "./plot-trigger";
 import { ServiceDiagram } from "./service-diagram";
 
 /**
@@ -14,6 +16,8 @@ import { ServiceDiagram } from "./service-diagram";
  */
 export function CapabilityBlueprint() {
   const [active, setActive] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [switched, setSwitched] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const hoverTimer = useRef<number | undefined>(undefined);
   const baseId = useId();
@@ -21,7 +25,11 @@ export function CapabilityBlueprint() {
 
   const select = (i: number, focus = false) => {
     const next = (i + services.length) % services.length;
-    setActive(next);
+    if (next !== active) {
+      setDirection(next > active ? 1 : -1);
+      setSwitched(true);
+      setActive(next);
+    }
     if (focus) tabRefs.current[next]?.focus();
   };
 
@@ -110,24 +118,32 @@ export function CapabilityBlueprint() {
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             key={service.slug}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            initial={{ opacity: 0, y: direction * 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: direction * -4 }}
+            transition={{ duration: 0.22, ease: easeQuint }}
             className="flex h-full flex-col"
           >
             <div className="border-b border-line bg-bg p-4 md:p-6">
-              <ServiceDiagram slug={service.slug} className="h-auto w-full" />
+              <PlotTrigger immediate={switched}>
+                <ServiceDiagram slug={service.slug} className="h-auto w-full" />
+              </PlotTrigger>
             </div>
             <div className="grid flex-1 gap-8 p-6 sm:grid-cols-2 md:p-8">
               <div>
                 <h3 className="text-label text-fg-subtle">Deliverables</h3>
                 <ul className="mt-4 grid gap-2.5">
-                  {service.offerings.map((o) => (
-                    <li key={o.title} className="flex items-center gap-3 text-body-sm text-fg">
+                  {service.offerings.map((o, idx) => (
+                    <m.li
+                      key={o.title}
+                      initial={switched ? { opacity: 0, x: -4 } : false}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.24, delay: idx * 0.025, ease: easeQuint }}
+                      className="flex items-center gap-3 text-body-sm text-fg"
+                    >
                       <o.icon aria-hidden strokeWidth={1.5} className="size-4 shrink-0 text-fg-subtle" />
                       {o.title}
-                    </li>
+                    </m.li>
                   ))}
                 </ul>
               </div>
@@ -135,10 +151,16 @@ export function CapabilityBlueprint() {
                 <div>
                   <h3 className="text-label text-fg-subtle">{service.facet.label}</h3>
                   <ul className="mt-4 flex flex-wrap gap-2">
-                    {service.facet.items.map((item) => (
-                      <li key={item} className="text-meta rounded-md border border-line-strong bg-surface-1 px-2.5 py-1 text-fg-muted">
+                    {service.facet.items.map((item, idx) => (
+                      <m.li
+                        key={item}
+                        initial={switched ? { opacity: 0, y: 4 } : false}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, delay: 0.04 + idx * 0.025, ease: easeQuint }}
+                        className="text-meta rounded-md border border-line-strong bg-surface-1 px-2.5 py-1 text-fg-muted"
+                      >
                         {item}
-                      </li>
+                      </m.li>
                     ))}
                   </ul>
                 </div>

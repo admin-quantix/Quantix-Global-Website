@@ -13,12 +13,12 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "border-brand bg-brand text-white hover:border-[#d10f38] hover:bg-[#d10f38] active:bg-brand-press",
+          "glow-on-hover border-brand bg-brand text-white hover:border-[#d10f38] hover:bg-[#d10f38] active:bg-brand-press",
         outline:
-          "border-line-input bg-transparent text-fg hover:border-fg-subtle hover:bg-surface-2",
-        secondary: "border-line bg-surface-2 text-fg hover:bg-surface-3",
-        ghost: "border-transparent text-fg-muted hover:bg-surface-2 hover:text-fg",
-        destructive: "border-transparent bg-destructive/15 text-destructive hover:bg-destructive/25",
+          "glow-on-hover border-line-input bg-transparent text-fg hover:border-fg-subtle hover:bg-surface-2",
+        secondary: "glow-on-hover border-line bg-surface-2 text-fg hover:bg-surface-3",
+        ghost: "glow-on-hover border-transparent text-fg-muted hover:bg-surface-2 hover:text-fg",
+        destructive: "glow-on-hover border-transparent bg-destructive/15 text-destructive hover:bg-destructive/25",
         link: "border-transparent px-0 text-fg underline-offset-4 hover:underline",
       },
       size: {

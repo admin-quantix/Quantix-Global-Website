@@ -1,5 +1,6 @@
-import type { CaseStudy } from "@/content/case-studies";
+import { CountUpText } from "@/components/motion/count-up";
 import { SectionIndex } from "@/components/site/section";
+import type { CaseStudy } from "@/content/case-studies";
 import { cn } from "@/lib/utils";
 import { StackDiagram } from "./stack-diagram";
 
@@ -33,10 +34,12 @@ export function CaseView({ study, compact = false }: { study: CaseStudy; compact
           Outcome
         </h2>
         <dl className={cn("cells mt-6 overflow-hidden rounded-xl", compact ? "sm:grid-cols-3" : "md:grid-cols-3")}>
-          {study.results.map((r) => (
+          {study.results.map((r, i) => (
             <div key={r.label} className="flex flex-col-reverse gap-3 p-6">
               <dt className="text-body-sm text-fg-muted">{r.label}</dt>
-              <dd className={cn("text-fg", r.value.length > 6 ? "text-h3" : "text-metric")}>{r.value}</dd>
+              <dd className={cn("text-fg", r.value.length > 6 ? "text-h3" : "text-metric")}>
+                <CountUpText value={r.value} delay={i * 90} />
+              </dd>
             </div>
           ))}
         </dl>
