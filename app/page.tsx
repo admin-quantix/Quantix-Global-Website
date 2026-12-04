@@ -32,7 +32,7 @@ export default function HomePage() {
               <span className="text-fg-subtle">{" // "}{company.name} · {company.tagline}</span>
             </p>
             <h1 id="hero-title" className="mt-6 text-display">
-              Custom software, <span className="text-fg-muted">engineered end to end.</span>
+              Custom software, <span className="text-[#8c98b0]">engineered end to end.</span>
             </h1>
             <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">{company.description}</p>
             <div className="mt-10 flex flex-wrap gap-3">
