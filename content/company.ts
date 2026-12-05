@@ -29,6 +29,7 @@ export const company = {
   /** Approximate city-level coordinates, shown as a drawing annotation. */
   coordinates: "10.77° N · 106.70° E",
   youtubeUrl: "https://www.youtube.com/@QuantixGlobal",
+  linkedinUrl: "https://www.linkedin.com/company/quantix-global-01/",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=87A%20Ham%20Nghi%2C%20Saigon%20Ward%2C%20Ho%20Chi%20Minh%20City%2C%20Vietnam",
   hours: [

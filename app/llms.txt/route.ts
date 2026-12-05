@@ -79,6 +79,7 @@ function buildLlmsTxt() {
     "## Optional",
     "",
     `- [Sitemap](${url("/sitemap.xml")})`,
+    `- [LinkedIn](${company.linkedinUrl})`,
     `- [YouTube](${company.youtubeUrl})`,
     "",
   ];

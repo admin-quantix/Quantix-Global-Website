@@ -67,7 +67,7 @@ export const organizationJsonLd = {
       availableLanguage: ["English", "Vietnamese"],
     },
   ],
-  sameAs: [company.youtubeUrl],
+  sameAs: [company.linkedinUrl, company.youtubeUrl],
   knowsAbout: ["Custom software development", "IT consulting", "Cloud services", "Cloud migration", "DevOps", "Cybersecurity"],
 };
 
