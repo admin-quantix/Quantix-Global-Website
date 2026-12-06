@@ -25,7 +25,9 @@ export function Footer() {
         <div className="md:col-span-12 lg:col-span-4">
           <Logo className="h-10" />
           <p className="mt-5 max-w-xs text-body-sm text-fg-muted">
-            {company.summary} {company.address.city}, {company.address.country}.
+            <span className="text-fg">{company.heroLeadHighlight}</span>
+            <br />
+            from our base in HCM City
           </p>
         </div>
 
