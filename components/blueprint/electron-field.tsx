@@ -66,8 +66,8 @@ type Flash = {
 };
 
 const FLASH_LIFE: [number, number] = [1.4, 2.6]; // seconds from dark to lit to dark
-const FLASH_GAP: [number, number] = [0.08, 0.35]; // seconds between new flashes
-const FLASH_MAX = 18; // lit at once
+const FLASH_GAP: [number, number] = [0.04, 0.18]; // seconds between new flashes
+const FLASH_MAX = 32; // lit at once
 const FLASH_FILL = 0.075; // peak fill alpha: a faint wash of light, not a block
 const FLASH_EDGE = 0.22; // peak alpha of the cell's own grid lines
 
@@ -227,7 +227,8 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
       if (lit.length >= FLASH_MAX || cols < 1 || maxJ < FIRST_ROW) return;
       const i = randInt(1, cols);
       const j = randInt(FIRST_ROW, maxJ);
-      if (lit.some((f) => Math.abs(f.i - i) <= 1 && Math.abs(f.j - j) <= 1)) return; // keep them apart
+      // Keep them apart: no two lit cells share an edge (diagonal neighbours are fine).
+      if (lit.some((f) => Math.abs(f.i - i) + Math.abs(f.j - j) <= 1)) return;
       lit.push({ i, j, age: 0, life: rand(...FLASH_LIFE), peak: rand(0.55, 1) });
     }
 

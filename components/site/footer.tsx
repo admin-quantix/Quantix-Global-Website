@@ -3,6 +3,7 @@ import Link from "next/link";
 import { company } from "@/content/company";
 import { services } from "@/content/services";
 
+import { CopyrightYear } from "./copyright-year";
 import { Logo } from "./logo";
 
 const companyLinks = [
@@ -123,11 +124,6 @@ export function Footer() {
       </div>
     </footer>
   );
-}
-
-/** Baked in at build time (the site is a static export); the next deploy picks up a new year. */
-function CopyrightYear() {
-  return <>{new Date().getFullYear()}</>;
 }
 
 /** AWS logo mark (Simple Icons, CC0). */
