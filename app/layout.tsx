@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { HERO_INTRO_SCRIPT } from "@/components/motion/hero-intro";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { PageTransition } from "@/components/motion/page-transition";
 import { RoutePreloader } from "@/components/motion/route-preloader";
@@ -57,8 +58,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${geist.variable} ${geistMono.variable}`} data-scroll-behavior="smooth">
+    // suppressHydrationWarning: the inline script below may set data-hero-seen before React hydrates.
+    <html
+      lang="en"
+      className={`dark ${geist.variable} ${geistMono.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body className="min-h-dvh">
+        {/* Before the hero paints: skip its entrance if this visit has already seen it. */}
+        <script dangerouslySetInnerHTML={{ __html: HERO_INTRO_SCRIPT }} />
         {/* Scroll reveals start hidden in the server HTML; without JS, show everything. The hero's 3D
             drawing needs JS, so show its 2D SVG drawing instead. */}
         <noscript>

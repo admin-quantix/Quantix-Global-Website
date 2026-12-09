@@ -4,6 +4,7 @@ import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
 import { CapabilityBlueprint } from "@/components/blueprint/capability-blueprint";
 import { HeroDiagram } from "@/components/blueprint/hero-diagram";
 import { HeroStage } from "@/components/blueprint/hero-stage";
+import { HeroIntroSeen } from "@/components/motion/hero-intro";
 import { ProcessTimeline } from "@/components/process/process-timeline";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
@@ -25,20 +26,21 @@ export default function HomePage() {
       {/* 00 // Hero */}
       <section aria-labelledby="hero-title" className="relative overflow-hidden">
         <BlueprintGround flashes />
+        <HeroIntroSeen />
         <div className="shell relative grid gap-12 pt-28 pb-12 md:pt-36 lg:grid-cols-12 lg:gap-6 lg:pb-16 xl:pt-40">
           <div className="@container flex flex-col justify-center lg:col-span-6 xl:col-span-6">
-            <p className="text-label">
+            <p className="text-label hero-in [--i:0]">
               <span className="text-brand-hi">00</span>
               <span className="text-fg-subtle">{" // "}{company.name} · {company.tagline}</span>
             </p>
-            <h1 id="hero-title" className="headline-engineered hero-headline mt-6">
+            <h1 id="hero-title" className="headline-engineered hero-headline hero-in mt-6 [--i:1]">
               <span className="block font-bold">Custom software</span>{" "}
               <span className="block font-light">engineered</span>{" "}
               <span className="block font-light">
                 end to end<span className="headline-accent">.</span>
               </span>
             </h1>
-            <p className="mt-8 max-w-[52ch] text-body-lg text-fg-muted">
+            <p className="hero-in mt-8 max-w-[52ch] text-body-lg text-fg-muted [--i:2]">
               {company.description.startsWith(company.heroLeadHighlight) ? (
                 <>
                   <span className="text-fg">{company.heroLeadHighlight}</span>
@@ -48,15 +50,15 @@ export default function HomePage() {
                 company.description
               )}
             </p>
-            <div className="mt-10 flex flex-wrap gap-3">
+            <div className="hero-in mt-10 flex flex-wrap gap-3 [--i:4]">
               <PrimaryCta href="/contact">Start a project</PrimaryCta>
               <SecondaryCta href="/portfolio">See selected work</SecondaryCta>
             </div>
-            <p className="text-meta mt-10 text-fg-subtle">
+            <p className="text-meta hero-in mt-10 text-fg-subtle [--i:5]">
               HQ {company.address.city} · {company.coordinates}
             </p>
           </div>
-          <div className="lg:col-span-6 xl:col-span-6">
+          <div className="hero-in lg:col-span-6 xl:col-span-6 [--i:3]">
             <HeroStage>
               <HeroDiagram className="h-auto w-full" />
             </HeroStage>
@@ -64,7 +66,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="shell relative pb-16 md:pb-24">
-          <StatsStrip className="rounded-xl" />
+          <StatsStrip className="hero-in rounded-xl [--i:6]" />
         </div>
       </section>
 

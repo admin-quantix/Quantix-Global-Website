@@ -685,3 +685,20 @@
     animation: none;
   }
 }
+
+/* Home hero entrance (app/page.tsx): each block fades and un-blurs in turn. --i is its place in the
+   sequence. "backwards" fill only: once done, no filter or transform stays on the element (a lingering
+   filter would keep the 3D stage on its own compositing layer). The headline animates as one block:
+   its gradient is background-clip: text on the <h1>, which a filter on a child span would break. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-hero-seen]) .hero-in {
+    animation: hero-in 950ms var(--ease-quint) calc(var(--i, 0) * 120ms + 60ms) backwards;
+  }
+}
