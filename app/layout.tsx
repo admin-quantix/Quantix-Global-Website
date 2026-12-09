@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { RoutePreloader } from "@/components/motion/route-preloader";
 import { SpotlightRoot } from "@/components/motion/spotlight-root";
 import { Footer } from "@/components/site/footer";
+import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/site/google-tag-manager";
 import { Header, HeaderView } from "@/components/site/header";
 import { CaseDrawerHost } from "@/components/work/case-drawer";
 import { company, SITE_URL } from "@/content/company";
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         {/* Before the hero paints: skip its entrance if this visit has already seen it. */}
         <script dangerouslySetInnerHTML={{ __html: HERO_INTRO_SCRIPT }} />
+        <GoogleTagManagerNoScript />
         {/* Scroll reveals start hidden in the server HTML; without JS, show everything. The hero's 3D
             drawing needs JS, so show its 2D SVG drawing instead. */}
         <noscript>
@@ -92,6 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SpotlightRoot />
         <PageTransition />
         <RoutePreloader routes={allPages} />
+        <GoogleTagManager />
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organizationJsonLd)} />
       </body>
     </html>
