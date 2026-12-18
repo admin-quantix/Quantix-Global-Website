@@ -3,6 +3,7 @@ import { ScrollHeading } from "@/components/motion/scroll-heading";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { PageHero } from "@/components/site/page-hero";
 import { Section } from "@/components/site/section";
+import { TechLogo } from "@/components/site/tech-logo";
 import { alsoUsed, techGroups } from "@/content/tech";
 import { pageMetadata } from "@/lib/seo";
 
@@ -49,7 +50,7 @@ export default function TechStackPage() {
                   {/* Top-aligned, so names line up across a row even when one role wraps to two lines. */}
                   <Reveal className="flex min-h-40 w-full flex-col gap-6 p-6" delay={(i % 4) * 0.075}>
                     <span className="text-meta flex size-11 items-center justify-center rounded-md border border-line-strong bg-surface-1 font-medium text-fg">
-                      {item.name.slice(0, 2).toUpperCase()}
+                      <TechLogo name={item.name} className="size-6" />
                     </span>
                     <span>
                       <span className="block text-h4">{item.name}</span>

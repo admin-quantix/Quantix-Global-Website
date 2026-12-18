@@ -2123,3 +2123,22 @@
     transform: rotate(360deg);
   }
 }
+
+/* Tech logos (components/site/tech-logo.tsx), Tech Stack cards: the text colour at rest, the brand
+   colour on card hover (--tech-brand; unset for brands too dark to read here, which stay light).
+   AWS keeps its wordmark light and turns only its smile orange (--tech-accent). Added 2026-12 at the
+   owner's request. */
+.tech-logo,
+.tech-logo-accent {
+  transition:
+    color 200ms var(--ease-quint),
+    fill 200ms var(--ease-quint);
+}
+@media (hover: hover) {
+  [data-spotlight]:hover .tech-logo {
+    color: var(--tech-brand, var(--q-fg));
+  }
+  [data-spotlight]:hover .tech-logo-accent {
+    fill: var(--tech-accent);
+  }
+}
