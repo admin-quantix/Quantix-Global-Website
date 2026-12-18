@@ -865,3 +865,140 @@
     stroke-dashoffset: -1;
   }
 }
+
+/* Industry icons (components/site/industry-icons.tsx), "Industries" cards. Same rules as the
+   practice icons above (.qi, .qi-draw and qi-draw / qi-run / qi-hit / qi-flash are shared).
+   Added 2026-12 at the owner's request. */
+.qi-fork,
+.qi-knife,
+.qi-cart-body {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+/* The utensils pivot on their handle ends, so their tops swing together. */
+.qi-fork {
+  transform-origin: 3px 21px;
+}
+.qi-knife {
+  transform-origin: 21px 21px;
+}
+.qi-rise {
+  stroke: var(--q-brand-hi);
+  stroke-dasharray: 0.3 3;
+  opacity: 0;
+}
+.qi-item {
+  stroke: var(--q-brand-hi);
+  opacity: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  /* UtensilsCrossed: tops swing together twice ("clink, clink"), flashing red on contact. */
+  [data-spotlight]:hover .qi-fork {
+    animation: qi-clink-fork 1.8s var(--ease-quint) 650ms infinite;
+  }
+  [data-spotlight]:hover .qi-knife {
+    animation: qi-clink-knife 1.8s var(--ease-quint) 650ms infinite;
+  }
+
+  /* Landmark: value rises up each column left to right, then the roof lights. */
+  [data-spotlight]:hover .qi-rise {
+    animation: qi-run 1.8s ease-in-out calc(var(--qi-k) * 160ms + 750ms) infinite;
+  }
+  [data-spotlight]:hover .qi-roof {
+    animation:
+      qi-draw 420ms var(--ease-quint) 240ms both,
+      qi-hit 1.8s linear 1310ms infinite;
+  }
+
+  /* ShoppingCart: an item drops in, the cart dips under it and the wheels flash. */
+  [data-spotlight]:hover .qi-item {
+    animation: qi-drop 1.8s cubic-bezier(0.55, 0, 1, 0.45) 700ms infinite;
+  }
+  [data-spotlight]:hover .qi-cart-body {
+    animation: qi-dip 1.8s ease-out 700ms infinite;
+  }
+  [data-spotlight]:hover .qi-wheel {
+    animation:
+      qi-draw 420ms var(--ease-quint) calc(var(--qi-k) * 80ms) both,
+      qi-wheel-hit 1.8s linear 700ms infinite;
+  }
+}
+@keyframes qi-clink-fork {
+  0%,
+  100% {
+    transform: none;
+  }
+  9%,
+  27% {
+    transform: rotate(-9deg);
+    stroke: var(--q-brand-hi);
+  }
+  18%,
+  36% {
+    transform: none;
+    stroke: currentColor;
+  }
+}
+@keyframes qi-clink-knife {
+  0%,
+  100% {
+    transform: none;
+  }
+  9%,
+  27% {
+    transform: rotate(9deg);
+    stroke: var(--q-brand-hi);
+  }
+  18%,
+  36% {
+    transform: none;
+    stroke: currentColor;
+  }
+}
+@keyframes qi-drop {
+  0% {
+    transform: translateY(-11px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  30%,
+  72% {
+    transform: none;
+    opacity: 1;
+  }
+  84%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes qi-dip {
+  0%,
+  29% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  36% {
+    transform: translateY(0.9px);
+    animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  52%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes qi-wheel-hit {
+  0%,
+  29% {
+    stroke: currentColor;
+  }
+  35% {
+    stroke: var(--q-brand-hi);
+  }
+  60%,
+  100% {
+    stroke: currentColor;
+  }
+}

@@ -8,7 +8,6 @@ import {
   Database,
   Globe,
   Handshake,
-  Landmark,
   Layers,
   Lightbulb,
   Lock,
@@ -17,15 +16,14 @@ import {
   ScanSearch,
   Server,
   ShieldCheck,
-  ShoppingCart,
   Smartphone,
   Target,
   TrendingUp,
-  UtensilsCrossed,
   Workflow,
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { LandmarkIcon, ShoppingCartIcon, UtensilsCrossedIcon } from "@/components/site/industry-icons";
 import { BrainCircuitIcon, NetworkIcon, ShieldCheckIcon } from "@/components/site/practice-icons";
 import type { ProcessKey } from "./processes";
 
@@ -33,7 +31,8 @@ import type { ProcessKey } from "./processes";
 
 export type Offering = { title: string; body: string; bullets: string[]; icon: LucideIcon };
 export type Feature = { title: string; body: string; icon: LucideIcon };
-type PracticeIcon = typeof BrainCircuitIcon;
+/** An animated icon (components/site/practice-icons.tsx, industry-icons.tsx). */
+type AnimatedIcon = typeof BrainCircuitIcon;
 
 export type ServiceSlug = "custom-software" | "it-consulting" | "cloud-services";
 
@@ -230,7 +229,7 @@ export const services: Service[] = [
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
 
 /** Home "Technology Excellence" practices. Their icons animate on hover (components/site/practice-icons.tsx). */
-export const practices: (Omit<Feature, "icon"> & { icon: PracticeIcon; bullets: string[] })[] = [
+export const practices: (Omit<Feature, "icon"> & { icon: AnimatedIcon; bullets: string[] })[] = [
   {
     title: "AI & Machine Learning",
     body: "Automate processes, gain insights and build intelligent applications.",
@@ -251,22 +250,22 @@ export const practices: (Omit<Feature, "icon"> & { icon: PracticeIcon; bullets: 
   },
 ];
 
-/** IT Consulting "Industry Expertise". */
-export const industries: Feature[] = [
+/** "Industry Expertise". Their icons animate on hover (components/site/industry-icons.tsx). */
+export const industries: (Omit<Feature, "icon"> & { icon: AnimatedIcon })[] = [
   {
     title: "F&B",
     body: "Point-of-sale and online ordering platforms, kitchen display systems, inventory and supply chain management, and F&B analytics.",
-    icon: UtensilsCrossed,
+    icon: UtensilsCrossedIcon,
   },
   {
     title: "Finance",
     body: "Fintech solutions, payment processing, regulatory compliance and financial analytics platforms.",
-    icon: Landmark,
+    icon: LandmarkIcon,
   },
   {
     title: "E-commerce",
     body: "Online marketplaces, inventory management, customer analytics and omnichannel experiences.",
-    icon: ShoppingCart,
+    icon: ShoppingCartIcon,
   },
 ];
 

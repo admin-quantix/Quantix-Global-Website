@@ -2,8 +2,8 @@ import type { CSSProperties, SVGProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Animated versions of the three Lucide icons on the home "Practices" cards (BrainCircuit, Network,
- * ShieldCheck). At rest each one draws exactly like its Lucide original: same 24px grid, same paths.
+ * Animated versions of the three Lucide icons on the "Practices" cards (BrainCircuit, Network,
+ * ShieldCheck). The "Industries" cards have their own set in industry-icons.tsx. At rest each one draws exactly like its Lucide original: same 24px grid, same paths.
  * The paths carry `qi-*` classes and `pathLength={1}`, and the animation itself is pure CSS in
  * globals.css ("Practice icons"), run while the card ([data-spotlight]) is hovered. No JS, so they
  * stay Server Components. Hover-capable pointers only; reduced motion gets none.
@@ -12,9 +12,10 @@ import { cn } from "@/lib/utils";
  * branches grow out from the trunk); the result is pixel-identical at rest.
  */
 
-type IconProps = SVGProps<SVGSVGElement> & { strokeWidth?: number | string };
+export type IconProps = SVGProps<SVGSVGElement> & { strokeWidth?: number | string };
 
-function Svg({ className, strokeWidth = 2, children, ...props }: IconProps) {
+/** The Lucide 24px icon frame. Shared with industry-icons.tsx. */
+export function Svg({ className, strokeWidth = 2, children, ...props }: IconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
