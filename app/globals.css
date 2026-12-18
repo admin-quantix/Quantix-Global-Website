@@ -702,3 +702,166 @@
     animation: hero-in 950ms var(--ease-quint) calc(var(--i, 0) * 120ms + 60ms) backwards;
   }
 }
+
+/* Practice icons (components/site/practice-icons.tsx), home "Practices" cards. At rest they look
+   exactly like their Lucide originals. While the card is hovered: lines redraw (pathLength 1 →
+   stroke-dashoffset 1 → 0), then a looping brand-red signal runs along them. Hover-capable pointers
+   only; reduced motion gets none (DESIGN.md §5: no path drawing). Added 2026-12 at the owner's request. */
+.qi {
+  transition: color 200ms var(--ease-quint);
+}
+.qi-draw {
+  stroke-dasharray: 1;
+}
+.qi-signal,
+.qi-packet,
+.qi-scan {
+  stroke: var(--q-brand-hi);
+  opacity: 0;
+}
+.qi-signal,
+.qi-packet {
+  stroke-dasharray: 0.22 3;
+}
+.qi-scan {
+  stroke-dasharray: 0.14 0.86;
+}
+.qi-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-spotlight]:hover .qi {
+    color: var(--q-fg);
+  }
+  [data-spotlight]:hover .qi-draw {
+    animation: qi-draw 420ms var(--ease-quint) calc(var(--qi-k, 0) * 80ms) both;
+  }
+
+  /* BrainCircuit: traces draw out one after another, end points pop, then signals run out to them
+     and each end point blinks as its signal lands. */
+  [data-spotlight]:hover .qi-dot {
+    fill: var(--q-brand-hi);
+    stroke: var(--q-brand-hi);
+    animation:
+      qi-pop 380ms var(--ease-quint) calc(var(--qi-k) * 80ms + 300ms) both,
+      qi-ping 1.8s ease-out calc(var(--qi-k) * 220ms + 700ms) infinite;
+  }
+  [data-spotlight]:hover .qi-signal {
+    animation: qi-run 1.8s ease-in calc(var(--qi-k) * 220ms + 700ms) infinite;
+  }
+
+  /* Network: the top node lights, the trunk then the branches draw down to the lower nodes, which
+     light as the links reach them. Then packets keep flowing down and each lower node flashes as one
+     arrives. */
+  [data-spotlight]:hover .qi-node-top {
+    animation: qi-flash 520ms ease-out both;
+  }
+  [data-spotlight]:hover .qi-trunk {
+    animation: qi-draw 240ms ease-in both;
+  }
+  [data-spotlight]:hover .qi-branch {
+    animation: qi-draw 360ms var(--ease-quint) 220ms both;
+  }
+  [data-spotlight]:hover .qi-node-low {
+    animation:
+      qi-flash 520ms ease-out 520ms both,
+      qi-hit 1.6s linear 900ms infinite;
+  }
+  [data-spotlight]:hover .qi-packet {
+    animation: qi-run 1.6s cubic-bezier(0.45, 0, 0.55, 1) 900ms infinite;
+  }
+
+  /* ShieldCheck: the outline redraws, the check draws in red, then a scan circles the shield. */
+  [data-spotlight]:hover .qi-shield-outline {
+    animation-duration: 700ms;
+  }
+  [data-spotlight]:hover .qi-check {
+    stroke: var(--q-brand-hi);
+    animation: qi-draw 340ms var(--ease-quint) 480ms both;
+  }
+  [data-spotlight]:hover .qi-scan {
+    animation:
+      qi-fade-in 400ms ease-out 900ms forwards,
+      qi-orbit 2.6s linear 900ms infinite;
+  }
+}
+@keyframes qi-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes qi-pop {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.5);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* A dash of the signal colour runs the length of the path in the first half of the cycle. Opacity
+   keeps the round caps of its off-path ends from showing. */
+@keyframes qi-run {
+  0% {
+    stroke-dashoffset: 0.22;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 1;
+  }
+  52%,
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+@keyframes qi-ping {
+  0%,
+  44% {
+    transform: scale(1);
+  }
+  52% {
+    transform: scale(1.7);
+  }
+  70%,
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes qi-flash {
+  35% {
+    stroke: var(--q-brand-hi);
+  }
+}
+@keyframes qi-hit {
+  0%,
+  46% {
+    stroke: currentColor;
+  }
+  52% {
+    stroke: var(--q-brand-hi);
+  }
+  78%,
+  100% {
+    stroke: currentColor;
+  }
+}
+@keyframes qi-fade-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes qi-orbit {
+  to {
+    stroke-dashoffset: -1;
+  }
+}

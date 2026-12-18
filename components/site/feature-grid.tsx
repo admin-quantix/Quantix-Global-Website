@@ -1,8 +1,11 @@
 import type { LucideIcon } from "lucide-react";
+import type { BrainCircuitIcon } from "@/components/site/practice-icons";
 import { Reveal } from "@/components/motion/reveal";
 import { cn } from "@/lib/utils";
 
-type Item = { title: string; body: string; icon?: LucideIcon; bullets?: string[]; meta?: string };
+/** A Lucide icon, or one of the animated practice icons (same props, same 24px drawing). */
+type Icon = LucideIcon | typeof BrainCircuitIcon;
+type Item = { title: string; body: string; icon?: Icon; bullets?: string[]; meta?: string };
 
 /** Hairline-cell grid of features with spotlight hover. Used for offerings, practices, values… */
 export function FeatureGrid({

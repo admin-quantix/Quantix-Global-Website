@@ -1,6 +1,5 @@
 import {
   Activity,
-  BrainCircuit,
   Cable,
   ChartColumn,
   ChartLine,
@@ -14,7 +13,6 @@ import {
   Lightbulb,
   Lock,
   Monitor,
-  Network,
   PiggyBank,
   ScanSearch,
   Server,
@@ -28,12 +26,14 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { BrainCircuitIcon, NetworkIcon, ShieldCheckIcon } from "@/components/site/practice-icons";
 import type { ProcessKey } from "./processes";
 
 /** All copy below is taken from the live service pages and tightened (DESIGN.md §1.3, §1.5). */
 
 export type Offering = { title: string; body: string; bullets: string[]; icon: LucideIcon };
 export type Feature = { title: string; body: string; icon: LucideIcon };
+type PracticeIcon = typeof BrainCircuitIcon;
 
 export type ServiceSlug = "custom-software" | "it-consulting" | "cloud-services";
 
@@ -229,25 +229,25 @@ export const services: Service[] = [
 
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
 
-/** Home "Technology Excellence" practices. */
-export const practices: (Feature & { bullets: string[] })[] = [
+/** Home "Technology Excellence" practices. Their icons animate on hover (components/site/practice-icons.tsx). */
+export const practices: (Omit<Feature, "icon"> & { icon: PracticeIcon; bullets: string[] })[] = [
   {
     title: "AI & Machine Learning",
     body: "Automate processes, gain insights and build intelligent applications.",
     bullets: ["Predictive analytics", "Natural language processing", "Computer vision", "Automated decision making"],
-    icon: BrainCircuit,
+    icon: BrainCircuitIcon,
   },
   {
     title: "Cloud Architecture",
     body: "Scalable, secure and cost-effective cloud solutions that grow with your business.",
     bullets: ["Multi-cloud strategies", "Microservices architecture", "DevOps integration", "Container orchestration"],
-    icon: Network,
+    icon: NetworkIcon,
   },
   {
     title: "Cybersecurity",
     body: "Enterprise-grade security solutions and compliance frameworks for your digital assets.",
     bullets: ["Zero trust architecture", "Threat detection & response", "Data encryption", "Compliance management"],
-    icon: ShieldCheck,
+    icon: ShieldCheckIcon,
   },
 ];
 
