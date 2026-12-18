@@ -68,8 +68,8 @@ type Flash = {
 };
 
 const FLASH_LIFE: [number, number] = [1.4, 2.6]; // seconds from dark to lit to dark
-const FLASH_GAP: [number, number] = [0.04, 0.18]; // seconds between new flashes
-const FLASH_MAX = 32; // lit at once
+const FLASH_GAP: [number, number] = [0.15, 0.45]; // seconds between new flashes (≈6 lit at once on average)
+const FLASH_MAX = 10; // lit at once, at most
 const FLASH_FILL = 0.16; // peak fill alpha: a soft wash of light, not a block
 const FLASH_EDGE = 0.45; // peak alpha of the cell's own grid lines
 
