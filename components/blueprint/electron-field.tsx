@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
  * Electrons travelling the blueprint grid: small charges that run along the 1px lines, turn at
  * intersections and leave a short fading trace. Decorative and deliberately quiet. With `flashes`,
  * random grid cells also light up faintly and fade, a few at a time. With `hover`, the cell under the
- * mouse lights up too and fades out once the pointer moves on, leaving a short trail of lit cells.
+ * mouse lights up too, pulses gently while the pointer rests on it, and fades out once the pointer
+ * moves on, leaving a short trail of lit cells.
  *
  * Geometry must match `@utility blueprint-grid` in globals.css: a 1px line every 64px, shifted -1px,
  * so line k covers [64k - 1, 64k) and its centre is 64k - 0.5.
@@ -76,6 +77,8 @@ const HOVER_IN = 0.12; // seconds for the cell under the mouse to light up fully
 const HOVER_OUT = 0.9; // seconds to fade once the mouse has moved on
 const HOVER_FILL = 0.22; // peak fill alpha: a touch brighter than the random flashes, so it reads as a response
 const HOVER_EDGE = 0.6; // peak alpha of the hovered cell's grid lines
+const PULSE_PERIOD = 1.6; // seconds per breath while the mouse rests on a cell
+const PULSE_DEPTH = 0.45; // how far each breath dims the glow (0 = steady, 1 = fully dark)
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
@@ -135,8 +138,9 @@ export function ElectronField({
     const ticks: Tick[] = [];
     const lit: Flash[] = [];
     let nextFlash = rand(0.3, 1.2); // seconds until the next flash
-    // Hover glow: cells keyed by i * 4096 + j, each with a 0–1 level that rises while under the mouse.
-    const hovered = new Map<number, { i: number; j: number; level: number }>();
+    // Hover glow: cells keyed by i * 4096 + j, each with a 0–1 level that rises while under the mouse
+    // and a pulse clock that runs only while it is under the mouse (frozen as it fades, so no jump).
+    const hovered = new Map<number, { i: number; j: number; level: number; t: number }>();
     let pointer: { x: number; y: number } | null = null; // last mouse position, in client coordinates
 
     let raf = 0;
@@ -285,10 +289,11 @@ export function ElectronField({
         // Below the header row, and clear of the bottom where the ground has faded out.
         if (x >= 0 && y >= 0 && inside(i, j) && j <= Math.ceil(rows * 0.85)) {
           key = i * 4096 + j;
-          if (!hovered.has(key)) hovered.set(key, { i, j, level: 0 });
+          if (!hovered.has(key)) hovered.set(key, { i, j, level: 0, t: 0 });
         }
       }
       for (const [k, c] of hovered) {
+        if (k === key) c.t += dt;
         c.level += k === key ? dt / HOVER_IN : -dt / HOVER_OUT;
         if (c.level >= 1) c.level = 1;
         else if (c.level <= 0) hovered.delete(k);
@@ -297,7 +302,9 @@ export function ElectronField({
 
     function drawHover() {
       for (const c of hovered.values()) {
-        const a = c.level * c.level * (3 - 2 * c.level); // smoothstep
+        // Smoothstep in/out, times a breath that starts at full brightness and dips by PULSE_DEPTH.
+        const breath = 1 - PULSE_DEPTH * 0.5 * (1 - Math.cos((2 * Math.PI * c.t) / PULSE_PERIOD));
+        const a = c.level * c.level * (3 - 2 * c.level) * breath;
         if (a > 0.005) drawCell(c.i, c.j, HOVER_FILL * a, HOVER_EDGE * a);
       }
     }
