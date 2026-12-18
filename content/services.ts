@@ -1,37 +1,40 @@
+import type { LucideIcon } from "lucide-react";
 import {
-  Activity,
-  Cable,
-  ChartColumn,
-  ChartLine,
-  CloudUpload,
-  Compass,
-  Database,
-  Globe,
-  Handshake,
-  Layers,
-  Lightbulb,
-  Lock,
-  Monitor,
-  PiggyBank,
-  ScanSearch,
-  Server,
-  ShieldCheck,
-  Smartphone,
-  Target,
-  TrendingUp,
-  Workflow,
-  Zap,
-  type LucideIcon,
-} from "lucide-react";
+  ActivityIcon,
+  ChartLineIcon,
+  HandshakeIcon,
+  LayersIcon,
+  LightbulbIcon,
+  LockIcon,
+  PiggyBankIcon,
+  TargetIcon,
+  TrendingUpIcon,
+  ZapIcon,
+} from "@/components/site/business-icons";
+import {
+  ChartColumnIcon,
+  CloudUploadIcon,
+  CompassIcon,
+  ScanSearchIcon,
+  ServerIcon,
+} from "@/components/site/consulting-icons";
 import { LandmarkIcon, ShoppingCartIcon, UtensilsCrossedIcon } from "@/components/site/industry-icons";
+import {
+  CableIcon,
+  DatabaseIcon,
+  GlobeIcon,
+  MonitorIcon,
+  SmartphoneIcon,
+  WorkflowIcon,
+} from "@/components/site/offering-icons";
 import { BrainCircuitIcon, NetworkIcon, ShieldCheckIcon } from "@/components/site/practice-icons";
 import type { ProcessKey } from "./processes";
 
 /** All copy below is taken from the live service pages and tightened (DESIGN.md §1.3, §1.5). */
 
-export type Offering = { title: string; body: string; bullets: string[]; icon: LucideIcon };
-export type Feature = { title: string; body: string; icon: LucideIcon };
-/** An animated icon (components/site/practice-icons.tsx, industry-icons.tsx). */
+export type Offering = { title: string; body: string; bullets: string[]; icon: LucideIcon | AnimatedIcon };
+export type Feature = { title: string; body: string; icon: LucideIcon | AnimatedIcon };
+/** An animated icon (components/site/*-icons.tsx). */
 type AnimatedIcon = typeof BrainCircuitIcon;
 
 export type ServiceSlug = "custom-software" | "it-consulting" | "cloud-services";
@@ -70,37 +73,37 @@ export const services: Service[] = [
         title: "Web Development",
         body: "Modern, responsive web applications.",
         bullets: ["React & Next.js", "Progressive Web Apps", "E-commerce solutions", "API development"],
-        icon: Globe,
+        icon: GlobeIcon,
       },
       {
         title: "Mobile Development",
         body: "Native and cross-platform applications for iOS and Android.",
         bullets: ["React Native", "Flutter development", "Native iOS & Android", "App Store optimization"],
-        icon: Smartphone,
+        icon: SmartphoneIcon,
       },
       {
         title: "Desktop Applications",
         body: "Desktop software for Windows, macOS and Linux.",
         bullets: ["Electron applications", "Cross-platform solutions", "Enterprise software", "Legacy system migration"],
-        icon: Monitor,
+        icon: MonitorIcon,
       },
       {
         title: "Database Solutions",
         body: "Database design, optimization and management.",
         bullets: ["Database design", "Performance optimization", "Data migration", "Analytics & reporting"],
-        icon: Database,
+        icon: DatabaseIcon,
       },
       {
         title: "DevOps & Automation",
         body: "Streamlined development workflows and automated deployment.",
         bullets: ["CI/CD pipelines", "Infrastructure as Code", "Monitoring & logging", "Security integration"],
-        icon: Workflow,
+        icon: WorkflowIcon,
       },
       {
         title: "Integration Services",
         body: "Integration with existing systems and third-party services.",
         bullets: ["API integration", "System architecture", "Microservices", "Legacy modernization"],
-        icon: Cable,
+        icon: CableIcon,
       },
     ],
     facet: {
@@ -128,37 +131,37 @@ export const services: Service[] = [
         title: "Digital Strategy",
         body: "Digital transformation roadmaps aligned with your business objectives.",
         bullets: ["Digital transformation planning", "Technology roadmap development", "Business process optimization", "ROI analysis & planning"],
-        icon: Compass,
+        icon: CompassIcon,
       },
       {
         title: "IT Infrastructure",
         body: "Robust, scalable infrastructure for modern businesses.",
         bullets: ["Network architecture design", "Server & storage solutions", "Virtualization & containerization", "Disaster recovery planning"],
-        icon: Server,
+        icon: ServerIcon,
       },
       {
         title: "Cybersecurity",
         body: "Security assessments and protection strategies.",
         bullets: ["Security audits & assessments", "Compliance & risk management", "Incident response planning", "Security training programs"],
-        icon: ShieldCheck,
+        icon: ShieldCheckIcon,
       },
       {
         title: "Cloud Migration",
         body: "Strategic cloud adoption and migration for scalable growth.",
         bullets: ["Cloud readiness assessment", "Migration strategy & planning", "Multi-cloud architecture", "Cost optimization"],
-        icon: CloudUpload,
+        icon: CloudUploadIcon,
       },
       {
         title: "Data Analytics",
         body: "Turn your data into actionable insights for better decisions.",
         bullets: ["Data strategy & governance", "Business intelligence solutions", "Advanced analytics & AI", "Real-time reporting"],
-        icon: ChartColumn,
+        icon: ChartColumnIcon,
       },
       {
         title: "Technology Assessment",
         body: "Evaluation of your current technology landscape.",
         bullets: ["IT infrastructure audit", "Performance optimization", "Technology stack review", "Modernization recommendations"],
-        icon: ScanSearch,
+        icon: ScanSearchIcon,
       },
     ],
     facet: { label: "Industries", items: ["F&B", "Finance", "E-commerce"] },
@@ -184,37 +187,37 @@ export const services: Service[] = [
         title: "Cloud Migration",
         body: "Migration of your existing infrastructure to the cloud with minimal downtime.",
         bullets: ["Assessment & planning", "Data migration", "Application modernization", "Post-migration support"],
-        icon: CloudUpload,
+        icon: CloudUploadIcon,
       },
       {
         title: "Cloud Infrastructure",
         body: "Robust, scalable cloud infrastructure designed for high availability.",
         bullets: ["Auto-scaling solutions", "Load balancing", "High availability setup", "Disaster recovery"],
-        icon: Layers,
+        icon: LayersIcon,
       },
       {
         title: "Cloud Security",
         body: "Security measures to protect your cloud assets and data.",
         bullets: ["Identity & access management", "Data encryption", "Security monitoring", "Compliance management"],
-        icon: Lock,
+        icon: LockIcon,
       },
       {
         title: "DevOps & Automation",
         body: "Streamlined development and deployment with CI/CD pipelines.",
         bullets: ["Continuous integration", "Automated deployment", "Infrastructure as Code", "Monitoring & logging"],
-        icon: Workflow,
+        icon: WorkflowIcon,
       },
       {
         title: "Cloud Analytics",
         body: "Data analytics and business intelligence in the cloud.",
         bullets: ["Real-time analytics", "Data warehousing", "Machine learning", "Business intelligence"],
-        icon: ChartLine,
+        icon: ChartLineIcon,
       },
       {
         title: "Managed Services",
         body: "24/7 monitoring and management of your cloud infrastructure.",
         bullets: ["24/7 monitoring", "Performance optimization", "Cost management", "Technical support"],
-        icon: Activity,
+        icon: ActivityIcon,
       },
     ],
     facet: { label: "Platforms", items: ["Amazon Web Services", "Microsoft Azure", "Google Cloud Platform"] },
@@ -270,15 +273,15 @@ export const industries: (Omit<Feature, "icon"> & { icon: AnimatedIcon })[] = [
 ];
 
 export const consultingWhy: Feature[] = [
-  { title: "Strategic focus", body: "Technology solutions aligned with your business objectives and growth plans.", icon: Target },
-  { title: "Rapid implementation", body: "Fast-track your digital transformation with proven methodologies.", icon: Zap },
-  { title: "Innovation leadership", body: "Stay current with emerging technologies and industry best practices.", icon: Lightbulb },
+  { title: "Strategic focus", body: "Technology solutions aligned with your business objectives and growth plans.", icon: TargetIcon },
+  { title: "Rapid implementation", body: "Fast-track your digital transformation with proven methodologies.", icon: ZapIcon },
+  { title: "Innovation leadership", body: "Stay current with emerging technologies and industry best practices.", icon: LightbulbIcon },
 ];
 
 export const consultingPrinciples: Feature[] = [
-  { title: "Partnership approach", body: "We work as your trusted technology partner, not just a consultant.", icon: Handshake },
-  { title: "Data-driven decisions", body: "Every recommendation backed by thorough analysis and metrics.", icon: ChartLine },
-  { title: "Future-ready solutions", body: "Scalable strategies that grow with your business.", icon: TrendingUp },
+  { title: "Partnership approach", body: "We work as your trusted technology partner, not just a consultant.", icon: HandshakeIcon },
+  { title: "Data-driven decisions", body: "Every recommendation backed by thorough analysis and metrics.", icon: ChartLineIcon },
+  { title: "Future-ready solutions", body: "Scalable strategies that grow with your business.", icon: TrendingUpIcon },
 ];
 
 export const cloudPlatforms = [
@@ -303,9 +306,9 @@ export const cloudPlatforms = [
 ];
 
 export const cloudBenefits: Feature[] = [
-  { title: "Cost reduction", body: "Reduce infrastructure costs by up to 40% with optimized cloud solutions.", icon: PiggyBank },
-  { title: "Scalability", body: "Scale resources up or down instantly based on demand.", icon: TrendingUp },
-  { title: "Enhanced security", body: "Enterprise-grade security with compliance certifications.", icon: ShieldCheck },
+  { title: "Cost reduction", body: "Reduce infrastructure costs by up to 40% with optimized cloud solutions.", icon: PiggyBankIcon },
+  { title: "Scalability", body: "Scale resources up or down instantly based on demand.", icon: TrendingUpIcon },
+  { title: "Enhanced security", body: "Enterprise-grade security with compliance certifications.", icon: ShieldCheckIcon },
 ];
 
 export const cloudFigures = [

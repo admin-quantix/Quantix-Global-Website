@@ -1,4 +1,4 @@
-import { FlaskConical } from "lucide-react";
+import { FlaskConicalIcon } from "@/components/site/innovation-icons";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
@@ -54,7 +54,7 @@ export default function InnovationPage() {
                     {p.status}
                   </span>
                 </div>
-                <FlaskConical aria-hidden strokeWidth={1.5} className="mt-10 size-7 text-fg-muted" />
+                <FlaskConicalIcon aria-hidden strokeWidth={1.5} className="mt-10 size-7 text-fg-muted" />
                 <h3 className="mt-6 text-h3">{p.title}</h3>
                 <p className="mt-3 max-w-[48ch] flex-1 text-body text-fg-muted">{p.body}</p>
                 <dl className="mt-10 border-t border-line pt-6">

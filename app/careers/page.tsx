@@ -1,4 +1,13 @@
-import { BookOpen, Coins, GraduationCap, HeartPulse, HouseWifi, Lightbulb, Scale, Users } from "lucide-react";
+import { LightbulbIcon } from "@/components/site/business-icons";
+import {
+  BookOpenIcon,
+  CoinsIcon,
+  GraduationCapIcon,
+  HeartPulseIcon,
+  HouseWifiIcon,
+  ScaleIcon,
+  UsersIcon,
+} from "@/components/site/people-icons";
 import Link from "next/link";
 import { CtaBand, PrimaryCta, SecondaryCta } from "@/components/site/cta";
 import { FeatureGrid } from "@/components/site/feature-grid";
@@ -9,8 +18,8 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ title: "Careers", description: careers.lead, path: "/careers" });
 
-const cultureIcons = [Lightbulb, BookOpen, Scale, Users];
-const benefitIcons = [Coins, HeartPulse, GraduationCap, HouseWifi];
+const cultureIcons = [LightbulbIcon, BookOpenIcon, ScaleIcon, UsersIcon];
+const benefitIcons = [CoinsIcon, HeartPulseIcon, GraduationCapIcon, HouseWifiIcon];
 
 export default function CareersPage() {
   return (

@@ -1,4 +1,5 @@
-import { ArrowRight, Handshake, Lightbulb, Target, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { HandshakeIcon, LightbulbIcon, TargetIcon, TrophyIcon } from "@/components/site/business-icons";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
 import { ProcessTimeline } from "@/components/process/process-timeline";
@@ -25,7 +26,7 @@ export const metadata = pageMetadata({
   path: "/about",
 });
 
-const valueIcons = [Lightbulb, Handshake, Trophy, Target];
+const valueIcons = [LightbulbIcon, HandshakeIcon, TrophyIcon, TargetIcon];
 
 export default function AboutPage() {
   return (

@@ -1,4 +1,4 @@
-import { Atom, Blocks, Sparkles } from "lucide-react";
+import { AtomIcon, BlocksIcon, SparklesIcon } from "@/components/site/innovation-icons";
 
 /**
  * quantix.global/innovation. DESIGN.md D4: stale timelines ("2024", "2024–2025") and progress bars are
@@ -34,7 +34,7 @@ export const innovationProjects = [
 
 /** "Emerging Technology Trends" from the live page, without the unsourced growth percentages. */
 export const innovationFocus = [
-  { title: "LLMs and Machine Learning", icon: Sparkles, body: "AI models creating human-like content." },
-  { title: "Web3 technologies", icon: Blocks, body: "Decentralized internet infrastructure." },
-  { title: "Quantum computing", icon: Atom, body: "Qubit-based processors for problems that are impractical for classical computers today." },
+  { title: "LLMs and Machine Learning", icon: SparklesIcon, body: "AI models creating human-like content." },
+  { title: "Web3 technologies", icon: BlocksIcon, body: "Decentralized internet infrastructure." },
+  { title: "Quantum computing", icon: AtomIcon, body: "Qubit-based processors for problems that are impractical for classical computers today." },
 ] as const;

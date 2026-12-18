@@ -1,5 +1,6 @@
-import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { BlueprintGround } from "@/components/blueprint/blueprint-ground";
+import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "@/components/site/contact-icons";
 import { Reveal } from "@/components/motion/reveal";
 import { SectionIndex } from "@/components/site/section";
 import { company, fullAddress } from "@/content/company";
@@ -32,8 +33,8 @@ export default function ContactPage() {
             sits inside the <dt>, and a subgrid keeps every <dd> aligned under its label. */}
         <dl className="cells mt-12 overflow-hidden rounded-xl md:grid-cols-2 xl:grid-cols-4">
           {[
-            { icon: Mail, label: "Email", value: company.email, href: `mailto:${company.email}` },
-            { icon: Phone, label: "Phone", value: company.phone, href: company.phoneHref },
+            { icon: MailIcon, label: "Email", value: company.email, href: `mailto:${company.email}` },
+            { icon: PhoneIcon, label: "Phone", value: company.phone, href: company.phoneHref },
           ].map((row, idx) => (
             <Reveal key={row.label} spotlight delay={idx * 0.075} className={rowClass}>
               <dt className={termClass}>
@@ -49,7 +50,7 @@ export default function ContactPage() {
           ))}
           <Reveal spotlight delay={0.15} className={rowClass}>
             <dt className={termClass}>
-              <MapPin aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
+              <MapPinIcon aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
               Office
             </dt>
             <dd className="col-start-2 text-fg">
@@ -72,7 +73,7 @@ export default function ContactPage() {
           </Reveal>
           <Reveal spotlight delay={0.225} className={rowClass}>
             <dt className={termClass}>
-              <Clock aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
+              <ClockIcon aria-hidden strokeWidth={1.5} className="size-5 text-fg-subtle" />
               Business hours
             </dt>
             <dd className="col-start-2 grid gap-3 text-body-sm">
