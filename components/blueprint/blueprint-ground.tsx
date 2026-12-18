@@ -10,6 +10,7 @@ export function BlueprintGround({
   fade = true,
   density,
   flashes,
+  hover,
 }: {
   className?: string;
   /** Fade the ground out towards the bottom edge. */
@@ -18,13 +19,15 @@ export function BlueprintGround({
   density?: number;
   /** Random grid cells briefly light up and fade (home hero only). */
   flashes?: boolean;
+  /** The grid cell under the mouse lights up and fades as the pointer moves on (home hero only). */
+  hover?: boolean;
 }) {
   return (
     <div
       aria-hidden
       className={cn("blueprint-grid pointer-events-none absolute", fade && "mask-fade-b", className ?? "inset-0")}
     >
-      <ElectronField density={density} flashes={flashes} />
+      <ElectronField density={density} flashes={flashes} hover={hover} />
     </div>
   );
 }

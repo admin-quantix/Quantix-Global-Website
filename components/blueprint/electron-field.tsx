@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 /**
  * Electrons travelling the blueprint grid: small charges that run along the 1px lines, turn at
  * intersections and leave a short fading trace. Decorative and deliberately quiet. With `flashes`,
- * random grid cells also light up faintly and fade, a few at a time.
+ * random grid cells also light up faintly and fade, a few at a time. With `hover`, the cell under the
+ * mouse lights up too and fades out once the pointer moves on, leaving a short trail of lit cells.
  *
  * Geometry must match `@utility blueprint-grid` in globals.css: a 1px line every 64px, shifted -1px,
  * so line k covers [64k - 1, 64k) and its centre is 64k - 0.5.
@@ -68,8 +69,13 @@ type Flash = {
 const FLASH_LIFE: [number, number] = [1.4, 2.6]; // seconds from dark to lit to dark
 const FLASH_GAP: [number, number] = [0.04, 0.18]; // seconds between new flashes
 const FLASH_MAX = 32; // lit at once
-const FLASH_FILL = 0.075; // peak fill alpha: a faint wash of light, not a block
-const FLASH_EDGE = 0.22; // peak alpha of the cell's own grid lines
+const FLASH_FILL = 0.16; // peak fill alpha: a soft wash of light, not a block
+const FLASH_EDGE = 0.45; // peak alpha of the cell's own grid lines
+
+const HOVER_IN = 0.12; // seconds for the cell under the mouse to light up fully
+const HOVER_OUT = 0.9; // seconds to fade once the mouse has moved on
+const HOVER_FILL = 0.22; // peak fill alpha: a touch brighter than the random flashes, so it reads as a response
+const HOVER_EDGE = 0.6; // peak alpha of the hovered cell's grid lines
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
@@ -100,7 +106,15 @@ function makeSprite([r, g, b]: Rgb, dpr: number) {
   return sprite;
 }
 
-export function ElectronField({ density = 1, flashes = false }: { density?: number; flashes?: boolean }) {
+export function ElectronField({
+  density = 1,
+  flashes = false,
+  hover = false,
+}: {
+  density?: number;
+  flashes?: boolean;
+  hover?: boolean;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -121,6 +135,9 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
     const ticks: Tick[] = [];
     const lit: Flash[] = [];
     let nextFlash = rand(0.3, 1.2); // seconds until the next flash
+    // Hover glow: cells keyed by i * 4096 + j, each with a 0–1 level that rises while under the mouse.
+    const hovered = new Map<number, { i: number; j: number; level: number }>();
+    let pointer: { x: number; y: number } | null = null; // last mouse position, in client coordinates
 
     let raf = 0;
     let last = 0;
@@ -232,24 +249,56 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
       lit.push({ i, j, age: 0, life: rand(...FLASH_LIFE), peak: rand(0.55, 1) });
     }
 
-    function drawFlashes() {
+    /** Light cell (i, j): a radial wash inside it and its own four grid lines. */
+    function drawCell(i: number, j: number, fill: number, edge: number) {
       const [r, g, b] = palette[0];
+      // The cell's lines sit at node(i - 1) and node(i); its inside is [64(i-1), 64i - 1).
+      const x = (i - 1) * MODULE;
+      const y = (j - 1) * MODULE;
+      const inner = MODULE - 1;
+      const glow = ctx!.createRadialGradient(x + inner / 2, y + inner / 2, 0, x + inner / 2, y + inner / 2, inner * 0.75);
+      glow.addColorStop(0, `rgba(232, 236, 244, ${fill})`);
+      glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${fill * 0.35})`);
+      ctx!.fillStyle = glow;
+      ctx!.fillRect(x, y, inner, inner);
+      ctx!.strokeStyle = `rgba(${r}, ${g}, ${b}, ${edge})`;
+      ctx!.strokeRect(x - 0.5, y - 0.5, MODULE, MODULE);
+      dirty.push(x - 2, y - 2, MODULE + 4, MODULE + 4);
+    }
+
+    function drawFlashes() {
       for (const f of lit) {
         const s = Math.sin((f.age / f.life) * Math.PI);
         const a = s * s * f.peak; // soft in, soft out
-        if (a <= 0.005) continue;
-        // The cell's lines sit at node(i - 1) and node(i); its inside is [64(i-1), 64i - 1).
-        const x = (f.i - 1) * MODULE;
-        const y = (f.j - 1) * MODULE;
-        const inner = MODULE - 1;
-        const glow = ctx!.createRadialGradient(x + inner / 2, y + inner / 2, 0, x + inner / 2, y + inner / 2, inner * 0.75);
-        glow.addColorStop(0, `rgba(232, 236, 244, ${FLASH_FILL * a})`);
-        glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${FLASH_FILL * 0.35 * a})`);
-        ctx!.fillStyle = glow;
-        ctx!.fillRect(x, y, inner, inner);
-        ctx!.strokeStyle = `rgba(${r}, ${g}, ${b}, ${FLASH_EDGE * a})`;
-        ctx!.strokeRect(x - 0.5, y - 0.5, MODULE, MODULE);
-        dirty.push(x - 2, y - 2, MODULE + 4, MODULE + 4);
+        if (a > 0.005) drawCell(f.i, f.j, FLASH_FILL * a, FLASH_EDGE * a);
+      }
+    }
+
+    function stepHover(dt: number) {
+      let key = -1;
+      if (pointer) {
+        const rect = canvas!.getBoundingClientRect();
+        const x = pointer.x - rect.left;
+        const y = pointer.y - rect.top;
+        const i = Math.floor(x / MODULE) + 1;
+        const j = Math.floor(y / MODULE) + 1;
+        // Below the header row, and clear of the bottom where the ground has faded out.
+        if (x >= 0 && y >= 0 && inside(i, j) && j <= Math.ceil(rows * 0.85)) {
+          key = i * 4096 + j;
+          if (!hovered.has(key)) hovered.set(key, { i, j, level: 0 });
+        }
+      }
+      for (const [k, c] of hovered) {
+        c.level += k === key ? dt / HOVER_IN : -dt / HOVER_OUT;
+        if (c.level >= 1) c.level = 1;
+        else if (c.level <= 0) hovered.delete(k);
+      }
+    }
+
+    function drawHover() {
+      for (const c of hovered.values()) {
+        const a = c.level * c.level * (3 - 2 * c.level); // smoothstep
+        if (a > 0.005) drawCell(c.i, c.j, HOVER_FILL * a, HOVER_EDGE * a);
       }
     }
 
@@ -258,6 +307,7 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
       dirty = [];
       ctx!.lineWidth = 1;
       if (flashes) drawFlashes();
+      if (hover) drawHover(); // on top of the random flashes
       for (const e of electrons) {
         if (e.age < 0) continue;
         const envelope = Math.max(0, Math.min(1, e.age / FADE_IN, (e.life - e.age) / FADE_OUT));
@@ -355,6 +405,7 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
       last = now;
       for (const e of electrons) step(e, dt);
       if (flashes) stepFlashes(dt);
+      if (hover) stepHover(dt);
       for (let i = ticks.length - 1; i >= 0; i--) {
         ticks[i].age += dt;
         if (ticks[i].age >= TICK_LIFE) ticks.splice(i, 1);
@@ -402,6 +453,18 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
         else begin();
       }, START_DELAY);
     };
+    // The ground is pointer-events: none and sits under the page content, so listen on the window.
+    // Mouse and pen only: a touch has no hover.
+    const onPointerMove = (e: PointerEvent) => {
+      pointer = e.pointerType === "touch" ? null : { x: e.clientX, y: e.clientY };
+    };
+    const onPointerOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) pointer = null; // left the window
+    };
+    if (hover) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("pointerout", onPointerOut, { passive: true });
+    }
     if (document.readyState === "complete") afterLoad();
     else window.addEventListener("load", afterLoad, { once: true });
 
@@ -413,8 +476,10 @@ export function ElectronField({ density = 1, flashes = false }: { density?: numb
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       reducedMotion.removeEventListener("change", sync);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerout", onPointerOut);
     };
-  }, [density, flashes]);
+  }, [density, flashes, hover]);
 
   return <canvas ref={ref} className="absolute inset-0 size-full" />;
 }
